@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación ECOE 1 (Nivel Avanzado): Artritis Reumatoide en Hospital de Día</title>
+    <style>
+        :root { --primary: #b45309; --primary-dark: #78350f; --primary-light: #fffbeb; --bg: #f1f5f9; --surface: #ffffff; --text: #1e293b; --border: #cbd5e1; --success: #10b981; --success-bg: #d1fae5; --danger: #ef4444; --danger-bg: #fee2e2; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; }
+        .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 1.3rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card { background: var(--surface); border-radius: 14px; padding: 2.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .hidden { display: none !important; }
+        .patient-banner { background: #fffbeb; border-left: 5px solid #d97706; padding: 1.1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-top: 0.8rem; }
+        .vital-box { background: white; padding: 0.5rem; border-radius: 6px; border: 1px solid #fde68a; text-align: center; font-size: 0.9rem; }
+        .vital-box strong { display: block; color: #92400e; font-size: 1.05rem; }
+        .station-tag { display: inline-block; background: var(--primary); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; margin-bottom: 0.8rem; text-transform: uppercase; }
+        h2 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.4rem; }
+        .dialogue { background: #f8fafc; border-left: 4px solid #64748b; padding: 1rem; font-style: italic; margin: 1rem 0; }
+        .decision-btn { display: block; width: 100%; text-align: left; padding: 1rem; margin-bottom: 0.75rem; border: 2px solid var(--border); border-radius: 10px; background: white; cursor: pointer; font-size: 0.98rem; }
+        .decision-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+        .outcome-box { padding: 1.2rem; border-radius: 10px; margin: 1.2rem 0; }
+        .outcome-box.good { background: var(--success-bg); border-left: 5px solid var(--success); color: #064e3b; }
+        .outcome-box.bad { background: var(--danger-bg); border-left: 5px solid var(--danger); color: #7f1d1d; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+        input[type="text"] { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px; margin: 0.3rem 0 1rem; font-size: 1rem; }
+        .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .score-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+        .score-card .val { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); }
+        .debrief-item { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
+        @media print { .header, .no-print { display: none !important; } }
+    </style>
+<link rel="stylesheet" href="estilo_simulacion.css">
+</head>
+<body>
+<div class="header"><div><h1>🏥 Simulación ECOE • Caso 1 (Nivel Avanzado)</h1><small>Hospital de Día Médico: Artritis Reumatoide, Metotrexato e Infliximab IV</small></div></div>
+<div class="container">
+    <div class="card" id="screenIntro">
+        <span class="station-tag">Briefing Clínico Avanzado</span>
+        <h2>Escenario 1: Artritis Reumatoide en Hospital de Día</h2>
+        <p>Atiendes en el Hospital de Día a <strong>María, 54 años (68 kg)</strong>, diagnosticada de <strong>Artritis Reumatoide seropositiva</strong> en tratamiento combinado con <strong>Metotrexato 15 mg/semana SC</strong> (lunes) + <strong>Ácido fólico 5 mg/semana</strong> (miércoles) e <strong>Infliximab 3 mg/kg IV</strong> (200 mg) cada 8 semanas. Acude hoy martes para su infusión programada.</p>
+        <label><strong>Nombre y Apellidos:</strong></label><input type="text" id="inpName" placeholder="Tu nombre completo">
+        <label><strong>Grupo de Simulación:</strong></label><input type="text" id="inpGroup" placeholder="Ej. Grupo A2">
+        <button class="btn-primary" type="button" onclick="iniciarCaso()">▶️ Iniciar Simulación Clínica</button>
+    </div>
+    <div class="card hidden" id="screenSim">
+        <div class="patient-banner"><strong>👤 María, 54 años (68 kg) | AR Seropositiva | Metotrexato 15 mg/sem + Infliximab 200 mg IV</strong><div class="vitals-grid" id="vitalsBar"></div></div>
+        <div id="sceneArea"></div><div id="feedbackArea" class="hidden"></div>
+    </div>
+    <div class="card hidden" id="screenReport">
+        <h2>📊 Informe de Evaluación ECOE</h2><p id="repStudentInfo" style="color:#64748b;"></p>
+        <div class="score-grid">
+            <div class="score-card"><div class="val" id="repTotalScore">0 / 10</div><div>Nota Global</div></div>
+            <div class="score-card"><div class="val" id="repSafety">0/2</div><div>Seguridad Farmacológica</div></div>
+            <div class="score-card"><div class="val" id="repTech">0/2</div><div>Cuidados Avanzados</div></div>
+        </div>
+        <div id="repLogList"></div>
+        <div class="no-print"><button class="btn-primary" type="button" onclick="window.print()">🖨️ Imprimir / PDF</button> <button class="btn-primary" type="button" style="background:#475569;" onclick="location.reload()">🔄 Repetir</button></div>
+    </div>
+</div>
+<script>
+const SCENES = {
+    estacion1: {
+        tag: "Estación 1 de 4 • Valoración Pre-infusión y Cribado",
+        title: "Check-list de Seguridad antes de Reconstituir Infliximab",
+        vitals: { TA: "126/78 mmHg", FC: "78 lpm", Temp: "36.7 °C", SatO2: "98%" },
+        introText: "Antes de solicitar a Farmacia la preparación del vial de Infliximab (fármaco de alto coste y corta estabilidad tras reconstitución), realizas la entrevista de cribado pre-infusión. María comenta un detalle sobre esta última semana.",
+        dialogue: "Llevo tres días con dolor y escozor al orinar y hoy he tenido que ir al baño cada hora, aunque no me he puesto el termómetro. Por lo demás, ayer me pinché mi Metotrexato como siempre y mañana me tomo el ácido fólico.",
+        question: "¿Qué decisión clínica debes tomar antes de iniciar la terapia biológica?",
+        options: [
+            { text: "Iniciar la infusión de Infliximab tras administrar premedicación con paracetamol 1 g IV y solicitar un urocultivo diferido para tratar la infección una vez finalizada la sesión.", type: "bad", safety: 0, tech: 0, outcome: "Error grave de seguridad: administrar un anti-TNF en presencia de una infección bacteriana activa (ITU sintomática) dispara el riesgo de sepsis grave.", lesson: "Los fármacos biológicos (anti-TNF) están contraindicados durante infecciones activas. El paracetamol solo enmascararía una posible fiebre.", next: "estacion2" },
+            { text: "Suspender temporalmente la infusión de hoy, realizar tira reactiva/urocultivo y valoración médica para instaurar antibioterapia (evitando cotrimoxazol por interacción con metotrexato) y reprogramar el biológico tras resolución clínica.", type: "good", safety: 1, tech: 0, outcome: "Actuación impecable: evitas la inmunosupresión aguda sobre una ITU activa y previenes la interacción letal entre metotrexato y sulfamidas/trimetoprima.", lesson: "1) Diferir anti-TNF ante infección activa; 2) Nunca usar trimetoprima-sulfametoxazol junto a metotrexato (riesgo de pancitopenia grave por sinergia antifolato).", next: "estacion2" },
+            { text: "Aplazar la infusión 48 horas e indicar a la paciente que suspenda también el ácido fólico de mañana para evitar que interfiera con el antibiótico que le prescriban.", type: "bad", safety: 0, tech: 0, outcome: "Aunque aplazas correctamente el biológico, suspender el ácido fólico tras haber administrado ayer metotrexato aumenta la toxicidad hematológica y mucosa.", lesson: "El suplemento de ácido fólico (24-48h después del metotrexato) es indispensable para prevenir mielosupresión, hepatotoxicidad y mucositis.", next: "estacion2" }
+        ]
+    },
+    estacion2: {
+        tag: "Estación 2 de 4 • Preparación y Administración IV",
+        title: "Reconstitución y Manejo del Sistema de Infusión",
+        vitals: { TA: "124/76 mmHg", FC: "74 lpm", Temp: "36.5 °C", SatO2: "99%" },
+        introText: "Dos semanas después, resuelta la ITU y con urocultivo de control negativo, María regresa para recibir sus 200 mg de Infliximab diluidos en 250 ml de Suero Fisiológico 0,9%.",
+        dialogue: "La enfermera anterior me dijo que este medicamento es muy delicado y que hay que tener cuidado con el suero y el filtro de la vía.",
+        question: "¿Qué especificaciones técnicas son imprescindibles para la infusión segura de Infliximab?",
+        options: [
+            { text: "Administrar mediante bomba de infusión con filtro en línea de baja unión a proteínas (0,2-1,2 micras), iniciando a ritmo lento escalonado durante al menos 2 horas y sin compartir vía con otros fármacos.", type: "good", safety: 0, tech: 1, outcome: "Administración óptima: el filtro microporoso retiene posibles agregados proteicos del anticuerpo monoclonal y el escalonado previene reacciones infusionales.", lesson: "Infliximab requiere filtro en línea estéril, apirógeno y de baja unión a proteínas (≤1,2 micras), vía exclusiva y velocidad progresiva.", next: "estacion3" },
+            { text: "Agitar enérgicamente el vial reconstituido para asegurar la disolución completa del polvo liofilizado, diluir en Suero Glucosado 5% y administrar sin filtro.", type: "bad", safety: 0, tech: 0, outcome: "Triple error técnico: agitar desnaturaliza la proteína (forma espuma/agregados), es incompatible con glucosado 5% y la infusión rápida (<2h) dispara reacciones.", lesson: "Nunca agitar los anticuerpos monoclonales (rotar suavemente), diluir solo en SF 0,9% y respetar el tiempo mínimo de infusión (2h; 1h solo en protocolos seleccionados tras tolerancia).", next: "estacion3" },
+            { text: "Utilizar un sistema de infusión opaco fotoprotector sin filtro en línea (ya que el filtro retiene el anticuerpo monoclonal) y purgar la línea con Ringer Lactato.", type: "bad", safety: 0, tech: 0, outcome: "Falso mito: el filtro de baja unión a proteínas NO retiene el fármaco, sino que es obligatorio para filtrar partículas; además, no requiere fotoprotección ni Ringer.", lesson: "El filtro de baja unión a proteínas (0,2-1,2 µm) es obligatorio en la ficha técnica de Infliximab para garantizar la seguridad de la perfusión.", next: "estacion3" }
+        ]
+    },
+    estacion3: {
+        tag: "Estación 3 de 4 • Complicación Aguda en Sillón",
+        title: "Manejo de Reacción Infusional Aguda",
+        vitals: { TA: "96/58 mmHg", FC: "112 lpm", Temp: "36.8 °C", SatO2: "95%" },
+        introText: "A los 35 minutos de iniciar la perfusión de Infliximab, María comienza con enrojecimiento facial (flushing), opresión torácica leve, prurito en cuello y descenso de TA de 124/76 a 96/58 mmHg, sin estridor ni broncoespasmo severo.",
+        dialogue: "Me noto la cara ardiendo, me pica mucho el cuello y siento un poco de peso en el pecho... me encuentro algo mareada.",
+        question: "¿Cuál es la secuencia de actuación enfermera inmediata ante este cuadro?",
+        options: [
+            { text: "Reducir la velocidad de infusión a la mitad (10 ml/h), administrar adrenalina 0,5 mg IM de inmediato en cara anterolateral del muslo y colocar en Trendelenburg.", type: "bad", safety: 0, tech: 0, outcome: "Error en la secuencia: ante cualquier sospecha de reacción infusional se debe DETENER por completo la perfusión primero, y la adrenalina IM se reserva para anafilaxia grave.", lesson: "Nunca mantengas pasando un fármaco biológico durante una reacción aguda; detener la infusión es siempre el primer paso.", next: "estacion4" },
+            { text: "Detener inmediatamente la infusión de Infliximab, mantener vía permeable con SF 0,9% en infusión rápida, colocar en decúbito supino con piernas elevadas, monitorizar constantes y avisar al médico para antihistamínico/corticoide IV.", type: "good", safety: 0, tech: 1, outcome: "Manejo exacto de reacción infusional moderada (no anafiláctica): al frenar la entrada de antígeno y expandir volumen, la TA remonta a 115/70 mmHg en 10 minutos.", lesson: "Ante reacción infusional: 1) Parar perfusión; 2) Sueroterapia SF 0,9% y postura; 3) Valorar gravedad (si anafilaxia con compromiso respiratorio/shock refractario: adrenalina IM).", next: "estacion4" },
+            { text: "Retirar el catéter venoso periférico de inmediato para evitar que entre el resto del fármaco alojado en la alargadera y administrar salbutamol nebulizado.", type: "bad", safety: 0, tech: 0, outcome: "Error crítico: perder el acceso venoso en mitad de una reacción hipotensiva impide administrar sueroterapia y medicación de rescate IV.", lesson: "Jamás retires el acceso venoso durante una reacción infusional; desconecta el sistema del biológico y conecta SF 0,9% limpio.", next: "estacion4" }
+        ]
+    },
+    estacion4: {
+        tag: "Estación 4 de 4 • Educación Terapéutica y Vigilancia",
+        title: "Toxicidad por Metotrexato y Calendario Vacunal",
+        vitals: { TA: "120/74 mmHg", FC: "76 lpm", Temp: "36.6 °C", SatO2: "98%" },
+        introText: "Superada la reacción infusional leve-moderada (se reinició a ritmo lento tras premedicación completando la dosis sin incidencias), realizas la educación sanitaria al alta. María te pregunta por unas llagas en la boca y por una vacuna que le han recomendado.",
+        dialogue: "Últimamente me salen aftas dolorosas en la boca los martes y miércoles, y además en mi centro de salud me han dicho que me ponga la vacuna atenuada del herpes zóster (Zostavax) la semana que viene.",
+        question: "¿Qué recomendaciones basadas en la evidencia debes darle antes de marcharse?",
+        options: [
+            { text: "Explicar que las aftas son un signo de toxicidad mucosa por Metotrexato (requiere valorar ajuste de ácido fólico/analítica hepática y hemograma) y contraindicar la vacuna atenuada, recomendando en su lugar la vacuna recombinante inactivada (Shingrix).", type: "good", safety: 1, tech: 0, outcome: "Educación sanitaria sobresaliente: detectas toxicidad precoz por metotrexato y evitas una enfermedad diseminada por virus vivo atenuado en paciente inmunosuprimida.", lesson: "1) Las estomatitis/aftas alertan de toxicidad por metotrexato; 2) En pacientes con biológicos/inmunosupresores están contraindicadas las vacunas vivas atenuadas (usar Shingrix recombinante).", next: "FIN" },
+            { text: "Tranquilizarla diciendo que las aftas son por sequedad bucal del antihistamínico de hoy y aprobar que se ponga la vacuna viva atenuada del herpes zóster siempre que lo haga 48 horas después del Metotrexato.", type: "bad", safety: 0, tech: 0, outcome: "Doble riesgo grave: ignoras un signo de alerta hematológica/mucosa de metotrexato y expones a una paciente con anti-TNF a una vacuna viva atenuada.", lesson: "Las vacunas de virus vivos atenuados están contraindicadas durante el tratamiento con anti-TNF por riesgo de replicación viral grave.", next: "FIN" },
+            { text: "Indicarle que pase a tomar el Metotrexato 15 mg todos los días durante 5 días seguidos para mejorar la tolerancia digestiva y posponer cualquier vacuna hasta que suspenda definitivamente el Infliximab.", type: "bad", safety: 0, tech: 0, outcome: "Error letal: el metotrexato en AR es ESTRICTAMENTE SEMANAL; tomarlo a diario provoca aplasia medular mortal. Además, las vacunas inactivadas sí deben administrarse.", lesson: "El error de dosificación diaria vs. semanal del metotrexato es un evento centinela de máxima gravedad. Las vacunas inactivadas (gripe, neumococo, zóster recombinante) son seguras y recomendadas.", next: "FIN" }
+        ]
+    }
+};
+
+let safetyScore = 0, techScore = 0, decisionsLog = [];
+
+function iniciarCaso() {
+    document.getElementById('screenIntro').classList.add('hidden');
+    document.getElementById('screenSim').classList.remove('hidden');
+    loadScene('estacion1');
+}
+
+function loadScene(k) {
+    const sc = SCENES[k];
+    document.getElementById('vitalsBar').innerHTML = `<div class="vital-box"><span>TA</span><strong>${sc.vitals.TA}</strong></div><div class="vital-box"><span>FC</span><strong>${sc.vitals.FC}</strong></div><div class="vital-box"><span>Temp</span><strong>${sc.vitals.Temp}</strong></div><div class="vital-box"><span>SatO₂</span><strong>${sc.vitals.SatO2}</strong></div>`;
+    document.getElementById('feedbackArea').classList.add('hidden');
+    document.getElementById('sceneArea').innerHTML = `<span class="station-tag">${sc.tag}</span><h2>${sc.title}</h2><p>${sc.introText}</p><div class="dialogue">"${sc.dialogue}"</div><p><strong>${sc.question}</strong></p><div style="margin-top:1rem;">${sc.options.map((o, i) => `<button class="decision-btn" type="button" onclick="choose('${k}', ${i})">${o.text}</button>`).join('')}</div>`;
+}
+
+function choose(k, i) {
+    const o = SCENES[k].options[i];
+    safetyScore += o.safety;
+    techScore += o.tech;
+    decisionsLog.push(o);
+    document.querySelectorAll('.decision-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('feedbackArea');
+    fb.classList.remove('hidden');
+    fb.innerHTML = `<div class="outcome-box ${o.type}"><p>${o.outcome}</p><p style="margin-top:0.5rem;"><strong>💡 Clave Clínica:</strong> ${o.lesson}</p></div><button class="btn-primary" type="button" onclick="${o.next === 'FIN' ? 'fin()' : `loadScene('${o.next}')`}">${o.next === 'FIN' ? '📊 Ver Informe Final' : 'Siguiente Estación ➡️'}</button>`;
+}
+
+function fin() {
+    document.getElementById('screenSim').classList.add('hidden');
+    document.getElementById('screenReport').classList.remove('hidden');
+    document.getElementById('repStudentInfo').innerText = `Estudiante: ${document.getElementById('inpName').value || 'Sin nombre'} | Grupo: ${document.getElementById('inpGroup').value || 'Sin grupo'}`;
+    document.getElementById('repTotalScore').innerText = `${(((safetyScore + techScore) / 4) * 10).toFixed(2)} / 10`;
+    document.getElementById('repSafety').innerText = `${safetyScore}/2`;
+    document.getElementById('repTech').innerText = `${techScore}/2`;
+    document.getElementById('repLogList').innerHTML = decisionsLog.map((d, idx) => `<div class="debrief-item"><strong>Estación ${idx + 1}:</strong> ${d.text}<br><small><strong>Clave:</strong> ${d.lesson}</small></div>`).join('');
+}
+</script>
+</body>
+</html>
+
+

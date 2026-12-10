@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación 8 (Nivel Avanzado): Fibromialgia y Sensibilización Central</title>
+    <style>
+        :root { --primary: #10b981; --primary-dark: #065f46; --primary-light: #ecfdf5; --bg: #f8faf9; --surface: #ffffff; --text: #0f172a; --border: #cbd5e1; --success: #10b981; --success-bg: #d1fae5; --danger: #ef4444; --danger-bg: #fee2e2; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; }
+        .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 1.3rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card { background: var(--surface); border-radius: 14px; padding: 2.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .hidden { display: none !important; }
+        .patient-banner { background: #f0fdfa; border-left: 5px solid #0d9488; padding: 1.1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-top: 0.8rem; }
+        .vital-box { background: white; padding: 0.5rem; border-radius: 6px; border: 1px solid #99f6e4; text-align: center; font-size: 0.9rem; }
+        .vital-box strong { display: block; color: #115e59; font-size: 1.05rem; }
+        .station-tag { display: inline-block; background: var(--primary); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; margin-bottom: 0.8rem; text-transform: uppercase; }
+        h2 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.4rem; }
+        .opt-btn { display: block; width: 100%; text-align: left; padding: 0.9rem 1.1rem; margin: 0.55rem 0; border: 1.5px solid var(--border); border-radius: 10px; background: white; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+        .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+        .opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: #065f46; }
+        .opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; }
+        .feedback { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 10px; font-size: 0.93rem; }
+        .feedback.ok { background: var(--success-bg); border-left: 4px solid var(--success); color: #064e3b; }
+        .feedback.err { background: var(--danger-bg); border-left: 4px solid var(--danger); color: #7f1d1d; }
+        .btn-next { margin-top: 1.2rem; background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="estilo_simulacion.css">
+</head>
+<body>
+    <div class="header">
+        <div><strong>Simulación Clínica 8 • Enfermería en Consulta de Dolor Crónico Reumatológico</strong></div>
+        <div id="scoreDisplay" style="font-weight:700;">Puntuación: 0 / 4</div>
+    </div>
+    <div class="container">
+        <div class="card">
+            <div class="patient-banner">
+                <strong>Paciente:</strong> C.L.S. (46 años) • Mujer • Cajera de supermercado | <strong>Alergias:</strong> Tramadol (Vómitos incoercibles)<br>
+                <strong>Situación Clínica:</strong> Fibromialgia primaria severa. Acude a consulta de enfermería para educación terapéutica y seguimiento. Analítica reciente con VSG 8 mm/h, PCR 0,2 mg/dL, FR negativo y ANA negativos. Toma Duloxetina 60 mg/día y añade por su cuenta Ibuprofeno 600 mg/8h y Lorazepam 2 mg diarios.
+                <div class="vitals-grid">
+                    <div class="vital-box"><span>EVA Dolor</span><strong>8 / 10</strong></div>
+                    <div class="vital-box"><span>WPI (Zonas)</span><strong>14 / 19</strong></div>
+                    <div class="vital-box"><span>SSS (Síntomas)</span><strong>9 / 12</strong></div>
+                    <div class="vital-box"><span>FIQ-R</span><strong>68 (Severo)</strong></div>
+                </div>
+            </div>
+
+            <div id="st1">
+                <span class="station-tag">Estación 1 de 4 • Educación en Neurobiología del Dolor (NIC 5602)</span>
+                <h2>1. Explicación terapéutica sobre la normalidad de la analítica y el mecanismo del dolor</h2>
+                <p style="margin-bottom:0.8rem;">La paciente expresa frustración porque sus análisis y radiografías son normales mientras siente dolor generalizado intenso, fatiga y "niebla mental" (fibroniebla). ¿Qué enfoque comunicativo y educativo de enfermería es terapéutico?</p>
+                <button class="opt-btn" onclick="responder(1, false, this, 'Error de comunicación terapéutica: Invalidar el dolor o atribuirlo a que el paciente se lo inventa rompe la alianza terapéutica y empeora la catastrofización.')">A) Explicar que al tener los análisis normales su dolor no es real y depende exclusivamente de que deje de pensar en ello.</button>
+                <button class="opt-btn" onclick="responder(1, true, this, '¡Excelente! Validar la realidad del dolor y explicar de forma comprensible la sensibilización central (amplificación de las señales nociceptivas en el sistema nervioso sin inflamación articular destructiva) reduce la ansiedad y mejora la adherencia.')">B) Validar su sufrimiento y explicar que la fibromialgia es un trastorno real de sensibilización central (el sistema nervioso amplifica las señales de dolor como un altavoz con el volumen al máximo), sin daño articular inflamatorio ni deformante.</button>
+                <button class="opt-btn" onclick="responder(1, false, this, 'Error clínico: La fibromialgia es un dolor nociplástico sin sinovitis autoinmune; no requiere fármacos biológicos ni corticoides.')">C) Informar de que se trata de una artritis inflamatoria oculta que requerirá iniciar terapia biológica y corticoides en dosis altas.</button>
+                <button class="opt-btn" onclick="responder(1, false, this, 'Error de valoración: La escala WPI (Índice de Dolor Generalizado) y SSS (Escala de Gravedad de Síntomas) evalúan la extensión del dolor y síntomas somáticos, no el grado de erosión ósea.')">D) Repetir radiografías de todo el esqueleto cada 3 meses para buscar el foco inflamatorio responsable del dolor.</button>
+                <div id="fb1" class="feedback hidden"></div>
+                <button id="nxt1" class="btn-next hidden" onclick="pasar(2)">Siguiente Estación ➡️</button>
+            </div>
+
+            <div id="st2" class="hidden">
+                <span class="station-tag">Estación 2 de 4 • Conciliación y Seguridad Farmacológica (NIC 2380)</span>
+                <h2>2. Intervención enfermera ante la toma crónica de Ibuprofeno y Lorazepam en fibromialgia</h2>
+                <p style="margin-bottom:0.8rem;">En la revisión de medicación detectas que toma Ibuprofeno 600 mg/8h a diario sin beneficio analgésico y Lorazepam 2 mg diarios por su cuenta. ¿Qué educación de seguridad corresponde?</p>
+                <button class="opt-btn" onclick="responder(2, false, this, 'Error crítico de seguridad: Suspender de golpe una benzodiacepina tomada de forma crónica desencadena síndrome de abstinencia grave (ansiedad extrema, insomnio de rebote, temblor o crisis convulsivas).')">A) Indicar que deje de tomar el Lorazepam de forma brusca esta misma noche y duplique la dosis de Ibuprofeno durante una semana.</button>
+                <button class="opt-btn" onclick="responder(2, true, this, '¡Correcto! Los AINEs y opioides mayores carecen de eficacia en el dolor nociplástico de la fibromialgia y añaden toxicidad gastrointestinal/renal; además, las benzodiacepinas alteran la arquitectura del sueño profundo y requieren desescalada médica gradual, nunca retirada brusca.')">B) Explicar que los AINEs (Ibuprofeno) no son eficaces en la fibromialgia y conllevan riesgo digestivo/renal, y coordinar con su médico una retirada gradual (nunca brusca) del Lorazepam porque fragmenta el sueño reparador y agrava la fibroniebla.</button>
+                <button class="opt-btn" onclick="responder(2, false, this, 'Error de seguridad farmacológica: Primero, la paciente tiene alergia documentada a Tramadol (vómitos incoercibles); segundo, las guías clínicas desaconsejan los opioides en fibromialgia por hiperalgesia inducida y riesgo de dependencia.')">C) Recomendar sustituir el Ibuprofeno por Tramadol 100 mg cada 8 horas para controlar el dolor generalizado.</button>
+                <button class="opt-btn" onclick="responder(2, false, this, 'Error de educación terapéutica: La Duloxetina requiere 4–6 semanas de toma continua para ejercer su efecto modulador sobre las vías descendentes del dolor; tomarla a demanda anula su eficacia.')">D) Aconsejar tomar la Duloxetina únicamente los días que tenga más dolor y suspenderla los días buenos.</button>
+                <div id="fb2" class="feedback hidden"></div>
+                <button id="nxt2" class="btn-next hidden" onclick="pasar(3)">Siguiente Estación ➡️</button>
+            </div>
+
+            <div id="st3" class="hidden">
+                <span class="station-tag">Estación 3 de 4 • Prescripción Enfermera de Ejercicio Físico (NIC 0200)</span>
+                <h2>3. Planificación de ejercicio físico terapéutico en paciente con intolerancia al esfuerzo</h2>
+                <p style="margin-bottom:0.8rem;">La paciente refiere que intentó ir al gimnasio una hora de spinning y estuvo 5 días en cama con dolor extremo, por lo que ahora evita cualquier movimiento. ¿Cómo pautarás el ejercicio?</p>
+                <button class="opt-btn" onclick="responder(3, false, this, 'Error de manejo (Cinesiofobia/Desacondicionamiento): El reposo absoluto prolongado aumenta el desacondicionamiento muscular, la rigidez y la sensibilización al dolor.')">A) Recomendar reposo absoluto en cama o sillón hasta que el dolor EVA baje por debajo de 2/10.</button>
+                <button class="opt-btn" onclick="responder(3, true, this, '¡Excelente! El ejercicio aeróbico de bajo impacto y fortalecimiento suave es la intervención con mayor evidencia en fibromialgia, siempre bajo el principio de inicio lento y progresión gradual (start low, go slow): sesiones cortas de 10–15 min (caminar, piscina templada, taichí) aumentando un 10% semanal.')">B) Iniciar ejercicio aeróbico de bajo impacto (caminar en llano, ejercicio en agua templada o taichí) comenzando con sesiones breves de 10–15 minutos 3–4 días/semana e incrementando el tiempo de forma muy gradual según tolerancia.</button>
+                <button class="opt-btn" onclick="responder(3, false, this, 'Error de dosificación: Exigir sesiones intensas de 60 minutos desde el primer día provoca brotes de dolor post-esfuerzo y abandono inmediato.')">C) Prescribir carrera continua de 60 minutos diarios y levantamiento de pesas al fallo muscular desde la primera semana.</button>
+                <button class="opt-btn" onclick="responder(3, false, this, 'Error de termoterapia: El agua fría desencadena contractura muscular refleja y empeora el umbral doloroso en fibromialgia; se prefiere agua templada (30–32 ºC).')">D) Indicar natación vigorosa en piscina de agua fría a 18 ºC durante 45 minutos.</button>
+                <div id="fb3" class="feedback hidden"></div>
+                <button id="nxt3" class="btn-next hidden" onclick="pasar(4)">Siguiente Estación ➡️</button>
+            </div>
+
+            <div id="st4" class="hidden">
+                <span class="station-tag">Estación 4 de 4 • Conservación de Energía (Pacing) e Higiene del Sueño (NIC 1850)</span>
+                <h2>4. Estrategia de gestión de energía (Pacing) y mejora del descanso nocturno no reparador</h2>
+                <p style="margin-bottom:0.8rem;">La paciente cuenta que los días que se encuentra algo mejor intenta limpiar toda la casa de golpe y luego pasa 3 días agotada, además de dormir con la televisión encendida hasta las 3 de la madrugada. ¿Qué intervención enfermera es correcta?</p>
+                <button class="opt-btn" onclick="responder(4, false, this, 'Error del patrón boom-and-bust: Concentrar todas las tareas en los días buenos perpetúa el ciclo de sobreactividad-agotamiento y sensibilización.')">A) Animarla a aprovechar al máximo los días sin dolor para hacer todas las tareas domésticas pendientes sin descansar.</button>
+                <button class="opt-btn" onclick="responder(4, true, this, '¡Correcto! La técnica de pacing (dosificación de actividad) consiste en fraccionar tareas y alternar periodos cortos de actividad con pausas programadas antes de llegar al agotamiento, junto con horarios fijos de sueño y retirada de pantallas.')">B) Aplicar técnica de pacing (fraccionar tareas, alternar 20–30 min de actividad con pausas breves antes de agotarse sin depender solo de cómo se sienta ese día) y establecer horarios regulares de sueño sin pantallas ni siestas largas.</button>
+                <button class="opt-btn" onclick="responder(4, false, this, 'Error de higiene del sueño: Las siestas de 2–3 horas por la tarde reducen la presión homeostática del sueño y perpetúan el insomnio nocturno.')">C) Recomendar dormir siestas de 2 a 3 horas cada tarde y quedarse en la cama mirando el móvil si no concilia el sueño.</button>
+                <button class="opt-btn" onclick="responder(4, false, this, 'Error de autocuidado: El consumo vespertino de cafeína y alcohol fragmenta las fases profundas del sueño (ondas delta) y empeora la fatiga matinal.')">D) Aconsejar tomar café después de cenar o una copa de vino para inducir somnolencia rápida.</button>
+                <div id="fb4" class="feedback hidden"></div>
+                <button id="nxt4" class="btn-next hidden" onclick="mostrarFinal()">📊 Ver Resultado Final</button>
+            </div>
+
+            <div id="finalBox" class="hidden" style="text-align:center;padding:1.5rem 0;">
+                <h2 style="font-size:1.7rem;">🏆 Simulación 8 Completada</h2>
+                <p id="finalScore" style="font-size:1.25rem;font-weight:800;color:#0f766e;margin:0.8rem 0;"></p>
+                <p style="color:#475569;max-width:620px;margin:0 auto 1.5rem;">Has completado el abordaje enfermero integral en Fibromialgia y Sensibilización Central: educación en neurobiología del dolor, seguridad frente a AINEs/benzodiacepinas/opioides, prescripción de ejercicio graduado y técnica de pacing.</p>
+                <button class="btn-next" onclick="location.reload()">🔄 Repetir Simulación</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var puntos = 0;
+        function responder(num, esOk, btn, msg) {
+            var cont = document.getElementById('st' + num);
+            var btns = cont.querySelectorAll('.opt-btn');
+            for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+            btn.classList.add(esOk ? 'correct' : 'wrong');
+            if (esOk) puntos++;
+            document.getElementById('scoreDisplay').textContent = 'Puntuación: ' + puntos + ' / 4';
+            var fb = document.getElementById('fb' + num);
+            fb.className = 'feedback ' + (esOk ? 'ok' : 'err');
+            fb.innerHTML = '<strong>' + (esOk ? '✅ Actuación Enfermera Segura: ' : '❌ Error Clínico: ') + '</strong>' + msg;
+            document.getElementById('nxt' + num).classList.remove('hidden');
+        }
+        function pasar(sig) {
+            for (var i = 1; i <= 4; i++) document.getElementById('st' + i).classList.add('hidden');
+            document.getElementById('st' + sig).classList.remove('hidden');
+        }
+        function mostrarFinal() {
+            for (var i = 1; i <= 4; i++) document.getElementById('st' + i).classList.add('hidden');
+            document.getElementById('finalBox').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = 'Calificación Final: ' + puntos + ' / 4 (' + ((puntos / 4) * 10).toFixed(2) + ' / 10)';
+        }
+    </script>
+</body>
+</html>

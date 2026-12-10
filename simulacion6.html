@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación 6 (Nivel Avanzado): Artritis Psoriásica y Planificación Familiar</title>
+    <style>
+        :root { --primary: #10b981; --primary-dark: #065f46; --primary-light: #ecfdf5; --bg: #f8faf9; --surface: #ffffff; --text: #0f172a; --border: #cbd5e1; --success: #10b981; --success-bg: #d1fae5; --danger: #ef4444; --danger-bg: #fee2e2; }
+ * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; }
+        .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 1.3rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card { background: var(--surface); border-radius: 14px; padding: 2.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .hidden { display: none !important; }
+        .patient-banner { background: #f0fdfa; border-left: 5px solid #0d9488; padding: 1.1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-top: 0.8rem; }
+        .vital-box { background: white; padding: 0.5rem; border-radius: 6px; border: 1px solid #99f6e4; text-align: center; font-size: 0.9rem; }
+        .vital-box strong { display: block; color: #115e59; font-size: 1.05rem; }
+        .station-tag { display: inline-block; background: var(--primary); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; margin-bottom: 0.8rem; text-transform: uppercase; }
+        h2 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.4rem; }
+        .opt-btn { display: block; width: 100%; text-align: left; padding: 0.9rem 1.1rem; margin: 0.55rem 0; border: 1.5px solid var(--border); border-radius: 10px; background: white; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: 0.2s; }
+        .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+        .opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: #065f46; }
+        .opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; }
+        .feedback { margin-top: 1rem; padding: 1rem 1.2rem; border-radius: 10px; font-size: 0.93rem; }
+        .feedback.ok { background: var(--success-bg); border-left: 4px solid var(--success); color: #064e3b; }
+        .feedback.err { background: var(--danger-bg); border-left: 4px solid var(--danger); color: #7f1d1d; }
+        .btn-next { margin-top: 1.2rem; background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="estilo_simulacion.css">
+</head>
+<body>
+    <div class="header">
+        <div><strong>Simulación Clínica 6 • Enfermería en Consulta de Artritis Psoriásica</strong></div>
+        <div id="scoreDisplay" style="font-weight:700;">Puntuación: 0 / 4</div>
+    </div>
+    <div class="container">
+        <div class="card">
+            <div class="patient-banner">
+                <strong>Paciente:</strong> N.G.V. (31 años) • Mujer • Enfermera de quirófano | <strong>Alergias:</strong> NAMC<br>
+                <strong>Situación Clínica:</strong> Artritis Psoriásica periférica de 5 años de evolución. Acude a consulta de enfermería para revisión de tratamiento con <strong>Leflunomida 20 mg/día VO</strong> (tras cambio reciente desde Metotrexato hace 3 semanas) y comunica que desea quedarse embarazada en los próximos meses.
+                <div class="vitals-grid">
+                    <div class="vital-box"><span>TA</span><strong>118/72 mmHg</strong></div>
+                    <div class="vital-box"><span>FC</span><strong>74 lpm</strong></div>
+                    <div class="vital-box"><span>DAPSA</span><strong>11 (Baja act.)</strong></div>
+                    <div class="vital-box"><span>PASI</span><strong>3.2 (Leve)</strong></div>
+                </div>
+            </div>
+
+            <div id="st1">
+                <span class="station-tag">Estación 1 de 4 • Seguridad Reproductiva y Teratogenicidad (NIC 5616)</span>
+                <h2>1. Asesoramiento enfermero ante deseo gestacional bajo tratamiento con Leflunomida</h2>
+                <p style="margin-bottom:0.8rem;">La paciente pregunta si basta con dejar de tomar la Leflunomida una semana antes de buscar embarazo. ¿Qué información crítica de seguridad debe transmitirle enfermería?</p>
+                <button class="opt-btn" onclick="responder(1, false, this, 'Error crítico de seguridad: Leflunomida tiene una vida media extremadamente larga (circulación enterohepática) y puede permanecer en sangre hasta 2 años tras suspenderla, causando malformaciones fetales graves.')">A) Confirmar que con suspender la pastilla 7 días antes de dejar el anticonceptivo ya no existe riesgo fetal.</button>
+                <button class="opt-btn" onclick="responder(1, true, this, '¡Excelente! Leflunomida es altamente teratogénica y persiste hasta 2 años en el organismo. Debe mantener anticoncepción eficaz, suspender el fármaco y realizar un protocolo de lavado acelerado (Colestiramina o carbón activado) con 2 determinaciones negativas en sangre separadas por 14 días antes de concebir.')">B) Advertir que Leflunomida es altamente teratogénica y persiste hasta 2 años en sangre: debe mantener anticoncepción eficaz, suspenderla y realizar un protocolo de lavado acelerado con verificación analítica negativa (2 muestras separadas 14 días) antes de buscar gestación.</button>
+                <button class="opt-btn" onclick="responder(1, false, this, 'Error grave: Sustituir Leflunomida por Metotrexato empeora el riesgo, ya que Metotrexato también es abortivo y teratogénico (requiere suspensión al menos 3 meses antes del embarazo).')">C) Aconsejar volver a Metotrexato 15 mg/semana, ya que es un fármaco seguro durante el primer trimestre de gestación.</button>
+                <button class="opt-btn" onclick="responder(1, false, this, 'Error de consejo preconcepcional: El ácido fólico no neutraliza ni bloquea la teratogenicidad de la Leflunomida ni del Metotrexato.')">D) Indicar que tomando Ácido Fólico 10 mg diarios puede buscar embarazo sin suspender la Leflunomida.</button>
+                <div id="fb1" class="feedback hidden"></div>
+                <button id="nxt1" class="btn-next hidden" onclick="pasar(2)">Siguiente Estación ➡️</button>
+            </div>
+            <div id="st2" class="hidden">
+                <span class="station-tag">Estación 2 de 4 • Protocolo de Lavado Acelerado (NIC 2380)</span>
+                <h2>2. Educación terapéutica sobre la toma de Colestiramina (8 g cada 8 h durante 11 días)</h2>
+                <p style="margin-bottom:0.8rem;">El reumatólogo pauta el protocolo de lavado acelerado con Colestiramina 8 g tres veces al día durante 11 días. ¿Qué instrucción de enfermería sobre administración e interacciones es imprescindible?</p>
+                <button class="opt-btn" onclick="responder(2, false, this, 'Error de administración: La colestiramina es una resina de intercambio que nunca debe ingerirse en polvo seco por riesgo de obstrucción esofágica o inhalación; siempre debe disolverse.')">A) Tomar los sobres en polvo seco seguidos de un pequeño sorbo de agua justo antes de acostarse.</button>
+                <button class="opt-btn" onclick="responder(2, true, this, '¡Correcto! La colestiramina debe disolverse completamente en agua o zumo antes de beberse, espaciarse al menos 1-2 horas antes o 4-6 horas después de otros fármacos (incluidos anticonceptivos orales) porque impide su absorción, y vigilar estreñimiento.')">B) Disolver cada sobre completamente en un vaso de agua o zumo, separar su toma al menos 4 horas respecto a otros fármacos (incluidos anticonceptivos orales) para no bloquear su absorción, y reforzar hidratación/fibra para prevenir estreñimiento.</button>
+                <button class="opt-btn" onclick="responder(2, false, this, 'Error crítico de seguridad: Durante los 11 días de lavado y hasta obtener las 2 analíticas negativas separadas por 14 días, la paciente sigue teniendo niveles teratogénicos en sangre y debe mantener anticoncepción estricta.')">C) Suspender el método anticonceptivo desde el primer día que inicia los sobres de Colestiramina.</button>
+                <button class="opt-btn" onclick="responder(2, false, this, 'Error de pauta: El lavado completo exige mantener los 11 días completos de pauta (no necesariamente consecutivos, pero sí hasta completar los 11 días) y comprobar después la eliminación plasmática.')">D) Tomar los sobres únicamente si nota náuseas o molestias gástricas durante 3 días.</button>
+                <div id="fb2" class="feedback hidden"></div>
+                <button id="nxt2" class="btn-next hidden" onclick="pasar(3)">Siguiente Estación ➡️</button>
+            </div>
+
+            <div id="st3" class="hidden">
+                <span class="station-tag">Estación 3 de 4 • Vigilancia de Integridad Cutánea y Ungueal (NIC 3590)</span>
+                <h2>3. Cuidados de enfermería de las placas psoriásicas y onicopatía en manos</h2>
+                <p style="margin-bottom:0.8rem;">La paciente presenta placas hiperqueratósicas en codos y punteado ungueal (pitting) con onicólisis distal leve en dedos de las manos. ¿Qué plan de autocuidados enseñarás?</p>
+                <button class="opt-btn" onclick="responder(3, false, this, 'Error frecuente (Fenómeno de Koebner): Rascar o arrancar en seco las escamas provoca traumatismo cutáneo que desencadena nuevas placas psoriásicas.')">A) Arrancar en seco las escamas adheridas tras la ducha para acelerar la penetración de las cremas.</button>
+                <button class="opt-btn" onclick="responder(3, false, this, 'Error en cuidado ungueal: El uso de uñas acrílicas, esmaltes permanentes o limado agresivo favorece la onicólisis y las sobreinfecciones fúngicas subungueales.')">B) Aplicar uñas acrílicas o esmalte semipermanente para proteger la lámina ungueal debilitada.</button>
+                <button class="opt-btn" onclick="responder(3, true, this, '¡Excelente! En la psoriasis cutánea y ungueal hay que evitar traumatismos (fenómeno de Koebner), hidratar a diario con emolientes, mantener uñas cortas y limpias, y usar guantes de algodón bajo guantes impermeables para tareas húmedas.')">C) Aplicar emolientes hidratantes a diario sin rascar las placas (evitando el fenómeno de Koebner), mantener las uñas cortas y secas, y usar doble guante (algodón + nitrilo) en tareas húmedas o laborales.</button>
+                <button class="opt-btn" onclick="responder(3, false, this, 'Error de higiene: Los jabones alcalinos agresivos y el agua muy caliente resecan la barrera epidérmica y agravan el prurito psoriásico.')">D) Lavar las zonas afectadas con jabón de sosa y agua muy caliente dos veces al día.</button>
+                <div id="fb3" class="feedback hidden"></div>
+                <button id="nxt3" class="btn-next hidden" onclick="pasar(4)">Siguiente Estación ➡️</button>
+            </div>
+
+            <div id="st4" class="hidden">
+                <span class="station-tag">Estación 4 de 4 • Manejo de Dactilitis y Protección Articular (NIC 0224)</span>
+                <h2>4. Intervención enfermera ante episodio de dactilitis ("dedo en salchicha") y entesitis aquílea</h2>
+                <p style="margin-bottom:0.8rem;">En la exploración física observas tumefacción difusa dolorosa del 3.º dedo del pie derecho (dactilitis) y dolor en la inserción del tendón de Aquiles. ¿Qué recomendación práctica de enfermería es adecuada?</p>
+                <button class="opt-btn" onclick="responder(4, false, this, 'Error de manejo de entesitis: Los estiramientos balísticos bruscos o saltar sobre un tendón de Aquiles inflamado aumentan el riesgo de microrroturas entésicas.')">A) Realizar saltos y estiramientos intensos de impacto sobre el tendón de Aquiles doloroso para desinflamarlo.</button>
+                <button class="opt-btn" onclick="responder(4, true, this, '¡Correcto! Ante dactilitis y entesitis aquílea activa, enfermería recomienda calzado ancho con amortiguación y ligera elevación de talón (talonera de descarga), reposo relativo de impacto y crioterapia local protegida 15 minutos.')">B) Utilizar calzado ancho sin presión sobre el antepié, incorporar talonera de descarga para reducir la tensión en el tendón de Aquiles, evitar impactos y aplicar frío local protegido 15 minutos.</button>
+                <button class="opt-btn" onclick="responder(4, false, this, 'Error de autocuidado: Caminar descalzo sobre suelo duro o usar calzado plano sin amortiguación sobrecarga directamente la entesis calcánea.')">C) Caminar descalza en casa sobre suelo duro y usar calzado totalmente plano sin suela amortiguada.</button>
+                <button class="opt-btn" onclick="responder(4, false, this, 'Error de seguridad: Aplicar calor intenso sobre una dactilitis aguda caliente incrementa la vasodilatación y el edema inflamatorio local.')">D) Sumergir el pie en agua muy caliente durante 45 minutos cada noche.</button>
+                <div id="fb4" class="feedback hidden"></div>
+                <button id="nxt4" class="btn-next hidden" onclick="mostrarFinal()">📊 Ver Resultado Final</button>
+            </div>
+
+            <div id="finalBox" class="hidden" style="text-align:center;padding:1.5rem 0;">
+                <h2 style="font-size:1.7rem;">🏆 Simulación 6 Completada</h2>
+                <p id="finalScore" style="font-size:1.25rem;font-weight:800;color:#0f766e;margin:0.8rem 0;"></p>
+                <p style="color:#475569;max-width:620px;margin:0 auto 1.5rem;">Has completado el abordaje enfermero integral en Artritis Psoriásica: seguridad reproductiva frente a FAME teratogénicos, protocolo de lavado con Colestiramina, prevención del fenómeno de Koebner y cuidados en dactilitis/entesitis.</p>
+                <button class="btn-next" onclick="location.reload()">🔄 Repetir Simulación</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var puntos = 0;
+        function responder(num, esOk, btn, msg) {
+            var cont = document.getElementById('st' + num);
+            var btns = cont.querySelectorAll('.opt-btn');
+            for (var i = 0; i < btns.length; i++) btns[i].disabled = true;
+            btn.classList.add(esOk ? 'correct' : 'wrong');
+            if (esOk) puntos++;
+            document.getElementById('scoreDisplay').textContent = 'Puntuación: ' + puntos + ' / 4';
+            var fb = document.getElementById('fb' + num);
+            fb.className = 'feedback ' + (esOk ? 'ok' : 'err');
+            fb.innerHTML = '<strong>' + (esOk ? '✅ Actuación Enfermera Segura: ' : '❌ Error Clínico: ') + '</strong>' + msg;
+            document.getElementById('nxt' + num).classList.remove('hidden');
+        }
+        function pasar(sig) {
+            for (var i = 1; i <= 4; i++) document.getElementById('st' + i).classList.add('hidden');
+            document.getElementById('st' + sig).classList.remove('hidden');
+        }
+        function mostrarFinal() {
+            for (var i = 1; i <= 4; i++) document.getElementById('st' + i).classList.add('hidden');
+            document.getElementById('finalBox').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = 'Calificación Final: ' + puntos + ' / 4 (' + ((puntos / 4) * 10).toFixed(2) + ' / 10)';
+        }
+    </script>
+</body>
+</html>

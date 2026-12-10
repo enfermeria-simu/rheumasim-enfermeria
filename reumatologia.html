@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<link rel="stylesheet" href="estilo_simulacion.css">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RheumaSim • Enfermería Reumatológica</title>
+   <style>
+@import url('https://googleapis.com');
+
+:root {
+    --primary: #10b981;          /* Esmeralda moderno vibrante */
+    --primary-hover: #059669;    /* Esmeralda intenso al pasar el ratón */
+    --primary-dark: #065f46;     /* Verde bosque profundo para textos destacados */
+    --primary-soft: #ecfdf5;     /* Menta ultra suave para fondos activos */
+    --primary-border: #a7f3d0;   /* Borde menta sutil */
+    --sidebar-bg: #ffffff;       /* Barra lateral blanca limpia */
+    --sidebar-hover: #f0fdf4;    /* Toque verde pálido al pasar el ratón */
+    --bg: #f8faf9;               /* Fondo general blanco cálido con matiz salvia */
+    --surface: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --danger: #e11d48;
+    --danger-bg: #fff1f2;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --info: #0284c7;
+    --info-bg: #f0f9ff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+body { background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+/* TOPBAR SUPERIOR */
+.navbar {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand-area { display: flex; align-items: center; gap: 0.75rem; }
+.brand-logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #10b981, #34d399);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+.brand-badge {
+    background: var(--primary-soft); color: var(--primary-dark);
+    border: 1px solid var(--primary-border); padding: 2px 10px;
+    border-radius: 99px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.student-bar {
+    display: flex; gap: 0.45rem; align-items: center;
+    background: #f1f5f9; padding: 0.35rem 0.6rem; border-radius: 10px; border: 1px solid var(--border);
+}
+.student-bar input {
+    padding: 0.38rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 6px;
+    font-size: 0.82rem; background: white; color: var(--text); font-weight: 600; outline: none;
+}
+.student-bar input:focus { border-color: var(--primary); }
+
+.btn-docente-top {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: white; border: none; padding: 0.58rem 1.2rem;
+    border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+.btn-docente-top:hover { transform: translateY(-1px); background: var(--primary-hover); }
+
+/* APP SHELL: COLUMNA IZQUIERDA LUMINOSA + ÁREA CENTRAL */
+.app-shell {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    min-height: calc(100vh - 64px);
+}
+
+.left-sidebar {
+    background: var(--sidebar-bg);
+    color: var(--text-muted);
+    padding: 1.3rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    border-right: 1px solid var(--border);
+}
+
+.nav-section-title {
+    font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #94a3b8; padding: 0 0.6rem; margin-bottom: 0.4rem;
+}
+
+.nav-stack { display: flex; flex-direction: column; gap: 0.3rem; }
+
+.side-nav-btn {
+    width: 100%; text-align: left; padding: 0.68rem 0.85rem;
+    border: none; border-radius: 10px; background: transparent;
+    color: #475569; font-weight: 600; font-size: 0.86rem;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.15s ease;
+}
+.side-nav-btn:hover { background: var(--sidebar-hover); color: var(--primary-dark); }
+.side-nav-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary-dark); font-weight: 800;
+    border-left: 3px solid var(--primary);
+}
+
+.topic-pill-btn {
+    width: 100%; text-align: left; padding: 0.55rem 0.85rem;
+    border: 1px solid var(--border); border-radius: 8px; background: #f8fafc;
+    color: #475569; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
+}
+.topic-pill-btn:hover { border-color: #a7f3d0; color: var(--primary-dark); background: white; }
+.topic-pill-btn.active {
+    background: #ecfdf5; border-color: #6ee7b7; color: #065f46; font-weight: 800;
+}
+
+.topic-pill-btn {
+    width: 100%; text-align: left; padding: 0.55rem 0.85rem;
+    border: 1px solid var(--border); border-radius: 8px; background: #f8fafc;
+    color: #475569; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
+}
+.topic-pill-btn:hover { border-color: #cbd5e1; color: var(--text); background: white; }
+.topic-pill-btn.active {
+    background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 800;
+}
+
+.topic-pill-btn {
+    width: 100%; text-align: left; padding: 0.55rem 0.85rem;
+    border: 1px solid #1e293b; border-radius: 8px; background: rgba(255,255,255,0.03);
+    color: #94a3b8; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: all 0.15s;
+}
+.topic-pill-btn:hover { border-color: #334155; color: white; }
+.topic-pill-btn.active {
+    background: rgba(20, 184, 166, 0.15); border-color: #14b8a6; color: #5eead4; font-weight: 700;
+}
+
+/* CONTENIDO PRINCIPAL */
+.main-workspace { padding: 1.8rem 2.2rem; max-width: 1280px; width: 100%; margin: 0 auto; }
+.card-panel {
+    background: var(--surface); border-radius: 16px; padding: 2.2rem;
+    box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); border: 1px solid var(--border);
+}
+
+.hidden { display: none !important; }
+
+h2 {
+    color: var(--text); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em;
+    border-bottom: 2px solid var(--border); padding-bottom: 0.7rem; margin-bottom: 1.4rem;
+    display: flex; align-items: center; gap: 0.6rem;
+}
+h2::before { content: ""; width: 6px; height: 26px; background: var(--primary); border-radius: 4px; }
+
+h3 {
+    color: var(--primary-dark); font-size: 1.12rem; font-weight: 700;
+    margin-top: 1.7rem; margin-bottom: 0.8rem; border-left: 4px solid var(--primary);
+    background: linear-gradient(90deg, var(--primary-soft), transparent);
+    padding: 0.5rem 0.9rem; border-radius: 0 8px 8px 0;
+}
+
+ul, ol { padding-left: 1.4rem; margin-bottom: 1.1rem; color: #334155; }
+li { margin-bottom: 0.4rem; }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 1.3rem 0; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+th, td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: #f8fafc; color: var(--text); font-weight: 800; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.05em; }
+
+.nursing-box { background: var(--warning-bg); border: 1px solid #fde68a; border-left: 5px solid var(--warning); color: #78350f; padding: 1.15rem 1.35rem; border-radius: 12px; margin: 1.3rem 0; }
+.nanda-box { background: var(--info-bg); border: 1px solid #bae6fd; border-left: 5px solid var(--info); color: #0c4a6e; padding: 1.15rem 1.35rem; border-radius: 12px; margin: 1.3rem 0; }
+
+.material-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.2rem; margin-top: 1rem; }
+.material-item { border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; background: white; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+.material-item:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(15,23,42,0.08); border-color: var(--primary); }
+
+.option-btn { display: flex; align-items: center; width: 100%; text-align: left; padding: 1rem 1.25rem; margin-bottom: 0.7rem; border: 1.5px solid var(--border); border-radius: 12px; background: white; font-size: 0.94rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+.option-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); transform: translateX(3px); }
+.option-btn.correct-ans { border-color: var(--success); background: var(--success-bg); color: #065f46; font-weight: 700; }
+.option-btn.wrong-ans { border-color: var(--danger); background: var(--danger-bg); color: #9f1239; }
+
+.feedback-card { padding: 1.2rem 1.4rem; border-radius: 12px; margin-top: 1.1rem; }
+.feedback-card.ok { background: var(--success-bg); border: 1px solid #a7f3d0; border-left: 5px solid var(--success); color: #064e3b; }
+.feedback-card.fail { background: var(--danger-bg); border: 1px solid #fecdd3; border-left: 5px solid var(--danger); color: #881337; }
+.trap-pill { display: inline-block; background: var(--danger); color: white; font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 6px; text-transform: uppercase; }
+
+.btn-action { background: var(--primary); color: white; border: none; padding: 0.75rem 1.35rem; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 0.8rem; transition: all 0.15s; }
+.btn-action:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+.report-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1.4rem 0; }
+.stat-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; text-align: center; }
+.stat-card .num { font-family: 'JetBrains Mono', monospace; font-size: 1.9rem; font-weight: 800; color: var(--primary); }
+.review-row { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.8rem; }
+.review-row.ok { border-left: 5px solid var(--success); }
+.review-row.fail { border-left: 5px solid var(--danger); }
+
+.vitals-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.65rem; margin: 1rem 0; background: #090d16; padding: 0.85rem; border-radius: 12px; }
+.vital-box { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 0.6rem 0.5rem; text-align: center; }
+.vital-box span { display: block; font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+.vital-box strong { font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 700; color: #38bdf8; }
+
+@media (max-width: 900px) { .app-shell { grid-template-columns: 1fr; } .left-sidebar { position: static; } }
+@media print { .navbar, .left-sidebar, .no-print { display: none !important; } .app-shell { display: block; } .card-panel { box-shadow: none; border: none; padding: 0; } }
+/* MEJORAS VISUALES CLINICAL COCKPIT & SPLIT-VIEW */
+.hero-banner {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 50%, #10b981 100%);
+    color: white;
+    padding: 1.6rem 2rem;
+    border-radius: 16px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.3);
+}
+.hero-banner h2 { color: white; border: none; margin: 0; padding: 0; font-size: 1.45rem; }
+.hero-banner h2::before { display: none; }
+.hero-pill {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    padding: 0.35rem 0.85rem;
+    border-radius: 99px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.sim-split {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+.hce-sticky {
+    position: sticky;
+    top: 5rem;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 1.35rem;
+    box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06);
+}
+.cat-tag {
+    display: inline-block;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    padding: 2px 10px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+@media (max-width: 1024px) {
+    .sim-split { grid-template-columns: 1fr; }
+    .hce-sticky { position: static; }
+}
+
+</style>
+</head>
+<body>
+    <div id="app"></div>
+    <script>window.ASIGNATURA = new Array();</script>
+    <script src="tema1.js"></script>
+    <script src="tema1_amp1.js"></script>
+    <script src="tema1_amp2.js"></script>
+    <script src="tema1_amp3.js"></script>
+    <script src="tema1_material_real.js"></script>
+    <script src="tema1_amp4.js"></script>
+    <script src="reto_avanzado.js"></script>
+    <script src="preguntas_t1.js"></script>
+    <script src="simulacion1.js"></script>
+    <script src="simulacion2.js"></script>
+    <script src="simulacion3.js"></script>
+    <script src="simulacion4.js"></script>
+    <script src="casos_enfermeria.js"></script>
+    <script>
+    window.lanzarPantallaDocente = function() {
+        var shell = document.getElementById('mainShell') || document.getElementById('app') || document.body;
+        shell.style.display = 'block';
+        shell.innerHTML = '<div style="max-width:1150px;margin:2rem auto;background:white;padding:2rem;border-radius:16px;border:2px solid #10b981;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;border-bottom:2px solid #ecfdf5;padding-bottom:1rem;">' +
+            '<h2 style="margin:0;color:#065f46;">👩‍🏫 Estudio Docente IA • Enfermería Reumatológica</h2>' +
+            '<button type="button" onclick="location.reload()" style="background:#be123c;color:white;border:none;padding:0.6rem 1.1rem;border-radius:8px;font-weight:700;cursor:pointer;">⬅️ Volver al Aula</button>' +
+            '</div><div id="zonaDocente"></div></div>';
+    };
+    </script>
+    <script src="motor.js"></script>
+    <script>
+    window.abrirModoDocente = function(cont) {
+        cont.innerHTML = '';
+        var box = document.createElement('div');
+        box.className = 'card-panel';
+        box.style.padding = '1.8rem';
+
+        var top = document.createElement('div');
+        top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:2px solid #ecfdf5;';
+        var tit = document.createElement('h2');
+        tit.textContent = '👩‍🏫 Estudio Docente • Enfermería Reumatológica';
+        tit.style.cssText = 'margin:0;border:none;padding:0;';
+
+        var nav = document.createElement('div');
+        nav.style.cssText = 'display:flex;gap:0.5rem;flex-wrap:wrap;';
+        var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn-action'; b1.style.margin = '0'; b1.textContent = '🏥 1. Diseñador de Casos';
+        var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn-action'; b2.style.cssText = 'margin:0;background:#0284c7;'; b2.textContent = '⚡ 2. Autocorrector y Actas';
+        var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'btn-action'; b3.style.cssText = 'margin:0;background:#be123c;'; b3.textContent = '⬅️ Volver al Aula';
+        b3.onclick = function() { selectTab('temario'); };
+        nav.append(b1, b2, b3);
+        top.append(tit, nav);
+
+        var p1 = document.createElement('div');
+        var p2 = document.createElement('div');
+        p2.className = 'hidden';
+        b1.onclick = function() { p1.classList.remove('hidden'); p2.classList.add('hidden'); };
+        b2.onclick = function() { p2.classList.remove('hidden'); p1.classList.add('hidden'); };
+
+        var lista = window.BANCO_CASOS_ENFERMERIA || new Array();
+        var caso = lista.length > 0 ? JSON.parse(JSON.stringify(lista.at(0))) : { id: 'sim_' + Date.now(), categoria: 'Enfermería Reumatológica', titulo: 'Caso Clínico', pac: '', ale: 'NAMC', ant: '', pat: '', con: '', cli: '', ana: '', img: '', med: '', nan: '', cui: '', des1: '', sol1: '', des2: '', sol2: '', test: new Array() };
+
+        var bar = document.createElement('div');
+        bar.style.cssText = 'background:#ecfdf5;padding:0.85rem;border-radius:10px;margin-bottom:1rem;display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;';
+        var sel = document.createElement('select');
+        sel.style.cssText = 'padding:0.5rem;border-radius:8px;border:1.5px solid #10b981;font-weight:700;';
+        lista.forEach(function(c, i) { var o = document.createElement('option'); o.value = i; o.textContent = c.titulo; sel.appendChild(o); });
+        var bPub = document.createElement('button'); bPub.type = 'button'; bPub.className = 'btn-action'; bPub.style.margin = '0'; bPub.textContent = '📌 Publicar en Aula';
+        bPub.onclick = function() {
+            window.BANCO_CASOS_ENFERMERIA = window.BANCO_CASOS_ENFERMERIA || new Array();
+            var cp = JSON.parse(JSON.stringify(caso)); cp.id = 'custom_' + Date.now();
+            window.BANCO_CASOS_ENFERMERIA.unshift(cp);
+            alert('✅ Caso publicado en "Casos Clínicos" del aula.');
+        };
+        bar.append(sel, bPub);
+
+        var grid = document.createElement('div');
+        grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;background:#f8fafc;padding:1rem;border-radius:12px;border:1px solid #e2e8f0;';
+        var campos = new Array(new Array('titulo', 'Título'), new Array('pac', 'Paciente'), new Array('ale', 'Alergias'), new Array('pat', 'Diagnóstico'), new Array('con', 'Constantes'), new Array('cli', 'Valoración Clínica'), new Array('ana', 'Analítica'), new Array('med', 'Tratamiento'), new Array('nan', 'Diagnósticos NANDA'), new Array('cui', 'Cuidados NIC'), new Array('des1', 'Pregunta Desarrollo 1'), new Array('sol1', 'Solución 1'), new Array('des2', 'Pregunta Desarrollo 2'), new Array('sol2', 'Solución 2'));
+        campos.forEach(function(par) {
+            var d = document.createElement('div');
+            var l = document.createElement('label'); l.textContent = par.at(1); l.style.cssText = 'font-size:0.75rem;font-weight:700;color:#475569;display:block;';
+            var inp = document.createElement('input'); inp.id = 'ed-' + par.at(0); inp.style.cssText = 'width:100%;padding:0.45rem;border:1px solid #cbd5e1;border-radius:6px;margin-top:0.2rem;';
+            inp.oninput = function() { caso[par.at(0)] = this.value; };
+            d.append(l, inp); grid.appendChild(d);
+        });
+
+        function cargar(obj) {
+            caso = obj;
+            campos.forEach(function(par) { var el = document.getElementById('ed-' + par.at(0)); if (el) el.value = obj[par.at(0)] || ''; });
+        }
+        sel.onchange = function() { cargar(JSON.parse(JSON.stringify(lista.at(parseInt(this.value))))); };
+        p1.append(bar, grid);
+
+        var txt = document.createElement('textarea'); txt.rows = 4; txt.placeholder = 'Pega aquí la entrega copiada por el alumno...';
+        txt.style.cssText = 'width:100%;padding:0.7rem;border:1.5px solid #10b981;border-radius:8px;margin-bottom:0.7rem;';
+        var bAuto = document.createElement('button'); bAuto.type = 'button'; bAuto.className = 'btn-action'; bAuto.style.margin = '0 0 1rem 0'; bAuto.textContent = '⚡ Autocorregir Entrega';
+        var res = document.createElement('div'); res.style.cssText = 'background:#ecfdf5;padding:0.9rem;border-radius:8px;font-weight:700;color:#065f46;'; res.textContent = 'Esperando entrega...';
+        bAuto.onclick = function() {
+            var raw = txt.value; if (!raw.trim()) return;
+            var mAl = raw.match(/ALUMNO:\s*(.*)/i), mTest = raw.match(/TEST:\s*(.*)/i);
+            var tStr = mTest ? mTest.at(1) : '';
+            var ok = (tStr.match(/\(OK\)/g) || new Array()).length;
+            var trampa = tStr.includes('FALLO_TRAMPA');
+            var nota = ((ok / 5) * 5) + (raw.length > 180 ? 4.5 : 2.5);
+            if (trampa && nota > 3) nota = 3.0;
+            res.textContent = '✅ Alumno: ' + (mAl ? mAl.at(1).trim() : 'Estudiante') + ' -> Nota: ' + nota.toFixed(2) + '/10' + (trampa ? ' (ALERTA: Error en seguridad del paciente)' : '');
+        };
+        p2.append(txt, bAuto, res);
+
+        box.append(top, p1, p2);
+        cont.appendChild(box);
+        cargar(caso);
+    };
+    </script>
+    <script src="casos_enfermeria.js"></script>
+    <script src="docente_ia.js"></script>
+    <script src="motor.js"></script>
+</body>
+</html>
+
+

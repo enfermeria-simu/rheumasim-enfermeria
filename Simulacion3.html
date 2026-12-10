@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<link rel="stylesheet" href="estilo_simulacion.css">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación ECOE 3 (Nivel Avanzado): LES y Fenómeno de Raynaud</title>
+    <style>
+        :root { --primary: #b45309; --primary-dark: #78350f; --primary-light: #fffbeb; --bg: #f1f5f9; --surface: #ffffff; --text: #1e293b; --border: #cbd5e1; --success: #10b981; --success-bg: #d1fae5; --danger: #ef4444; --danger-bg: #fee2e2; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; }
+        .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 1.3rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card { background: var(--surface); border-radius: 14px; padding: 2.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .hidden { display: none !important; }
+        .patient-banner { background: #fffbeb; border-left: 5px solid #d97706; padding: 1.1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-top: 0.8rem; }
+        .vital-box { background: white; padding: 0.5rem; border-radius: 6px; border: 1px solid #fde68a; text-align: center; font-size: 0.9rem; }
+        .vital-box strong { display: block; color: #92400e; font-size: 1.05rem; }
+        .station-tag { display: inline-block; background: var(--primary); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; margin-bottom: 0.8rem; text-transform: uppercase; }
+        h2 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.4rem; }
+        .dialogue { background: #f8fafc; border-left: 4px solid #64748b; padding: 1rem; font-style: italic; margin: 1rem 0; }
+        .decision-btn { display: block; width: 100%; text-align: left; padding: 1rem; margin-bottom: 0.75rem; border: 2px solid var(--border); border-radius: 10px; background: white; cursor: pointer; font-size: 0.98rem; }
+        .decision-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+        .outcome-box { padding: 1.2rem; border-radius: 10px; margin: 1.2rem 0; }
+        .outcome-box.good { background: var(--success-bg); border-left: 5px solid var(--success); color: #064e3b; }
+        .outcome-box.bad { background: var(--danger-bg); border-left: 5px solid var(--danger); color: #7f1d1d; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+        input[type="text"] { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px; margin: 0.3rem 0 1rem; font-size: 1rem; }
+        .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .score-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+        .score-card .val { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); }
+        .debrief-item { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
+        @media print { .header, .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+<div class="header"><div><h1>🏥 Simulación ECOE • Caso 3 (Nivel Avanzado)</h1><small>Consulta de Enfermería: Lupus Eritematoso Sistémico y Fenómeno de Raynaud</small></div></div>
+<div class="container">
+    <div class="card" id="screenIntro">
+        <span class="station-tag">Briefing Clínico Avanzado</span>
+        <h2>Escenario 3: Mujer Joven con LES y Fenómeno de Raynaud</h2>
+        <p>Atiendes en Consulta de Enfermería a <strong>Elena, 29 años (54 kg)</strong>, diagnosticada de <strong>Lupus Eritematoso Sistémico (LES)</strong> y <strong>Fenómeno de Raynaud secundario</strong>, en tratamiento con <strong>Hidroxicloroquina 200 mg/día</strong> (desde hace 4 años) y anticonceptivos orales combinados. Acude a primera hora (4 °C en el exterior) para extracción de <strong>analítica especial (anti-dsDNA, C3/C4 y crioglobulinas)</strong>, <strong>control urinario</strong> y cita para <strong>capilaroscopia periungueal</strong>.</p>
+        <label><strong>Nombre y Apellidos:</strong></label><input type="text" id="inpName" placeholder="Tu nombre completo">
+        <label><strong>Grupo de Simulación:</strong></label><input type="text" id="inpGroup" placeholder="Ej. Grupo A2">
+        <button class="btn-primary" onclick="iniciarCaso()">▶️ Iniciar Simulación Clínica</button>
+    </div>
+    <div class="card hidden" id="screenSim">
+        <div class="patient-banner"><strong>👤 Elena, 29 años (54 kg) | LES + Raynaud | Hidroxicloroquina 200 mg/día (4 años)</strong><div class="vitals-grid" id="vitalsBar"></div></div>
+        <div id="sceneArea"></div><div id="feedbackArea" class="hidden"></div>
+    </div>
+    <div class="card hidden" id="screenReport">
+        <h2>📊 Informe de Evaluación ECOE</h2><p id="repStudentInfo" style="color:#64748b;"></p>
+        <div class="score-grid">
+            <div class="score-card"><div class="val" id="repTotalScore">0 / 10</div><div>Nota Global</div></div>
+            <div class="score-card"><div class="val" id="repSafety">0/2</div><div>Seguridad Farmacológica</div></div>
+            <div class="score-card"><div class="val" id="repTech">0/2</div><div>Cuidados Avanzados</div></div>
+        </div>
+        <div id="repLogList"></div>
+        <div class="no-print"><button class="btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button> <button class="btn-primary" style="background:#475569;" onclick="location.reload()">🔄 Repetir</button></div>
+    </div>
+</div>
+<script>
+const SCENES = {
+    estacion1: {
+        tag: "Estación 1 de 4 • Manejo Preanalítico Especial",
+        title: "Extracción de Perfil Autoinmune y Crioglobulinas",
+        vitals: { TA: "118/72 mmHg", FC: "76 lpm", Temp: "36.4 °C", SatO2: "98%" },
+        introText: "Elena entra a la sala de extracciones con las manos frías tras caminar desde la calle (4 °C). Entre las peticiones destacan: anti-dsDNA, complemento (C3/C4) y crioglobulinas.",
+        dialogue: "Hoy hace muchísimo frío fuera, al venir se me pusieron los dedos blancos y morados, aunque ya están volviendo a su color. Tengo las venas del brazo muy escondidas, si quieres píncame en el dorso de la mano.",
+        question: "¿Qué protocolo preanalítico ejecutas para garantizar la fiabilidad de la muestra y la seguridad vascular?",
+        options: [
+            { text: "Atemperar primero a Elena, puncionar en fosa antecubital evitando el dorso de la mano y mantener el tubo de crioglobulinas estrictamente a 37 °C hasta su centrifugación.", type: "good", safety: 0, tech: 1, outcome: "Extracción limpia en vena basílica sin vasoespasmo. El suero para crioglobulinas se separa a 37 °C evitando la precipitación prematura en el coágulo.", lesson: "Las crioglobulinas precipitan con el frío dando falsos negativos si no se mantienen a 37 °C. En el Raynaud se debe evitar la punción distal y la estasis prolongada.", next: "estacion2" },
+            { text: "Puncionar en el dorso de la mano usando compresor firme durante 2 minutos y refrigerar inmediatamente a 4 °C todos los tubos (incluidas crioglobulinas y complemento) para evitar degradación proteica.", type: "bad", safety: 0, tech: 0, outcome: "Error preanalítico crítico: el frío (4 °C) hace que las crioglobulinas precipiten junto al coágulo antes de separar el suero, invalidando la prueba.", lesson: "Nunca refrigeres un tubo de crioglobulinas antes de centrifugar; requiere baño termostático o estufa a 37 °C desde la extracción.", next: "estacion2" },
+            { text: "Sumergir sus manos en agua caliente a 42 °C durante 5 minutos para dilatar las venas dorsales, extraer la sangre y enviar todos los tubos a temperatura ambiente en gradilla estándar.", type: "bad", safety: 0, tech: 0, outcome: "Riesgo de lesión térmica en piel con microangiopatía y pérdida de estabilidad térmica (<37 °C) para la determinación de crioglobulinas.", lesson: "La temperatura ambiente (20-22 °C) es insuficiente para evitar la crioprecipitación; además, el calor excesivo (>40 °C) está contraindicado en isquemia digital.", next: "estacion2" }
+        ]
+    },
+    estacion2: {
+        tag: "Estación 2 de 4 • Preparación de Prueba Diagnóstica",
+        title: "Cribado de Condiciones para Capilaroscopia Periungueal",
+        vitals: { TA: "116/70 mmHg", FC: "74 lpm", Temp: "36.5 °C", SatO2: "99%" },
+        introText: "Tras la extracción, revisas las manos de Elena antes de pasarla a capilaroscopia. Observas que lleva esmalte semipermanente transparente aplicado hace 10 días y comenta que se tomó un café solo hace 45 minutos.",
+        dialogue: "Como me dijisteis que no trajera las uñas pintadas de color, me puse solo brillo transparente para protegerlas. Y como venía en ayunas de comida, me tomé un café solo al salir de casa.",
+        question: "¿Cuál es la decisión clínica correcta respecto a la capilaroscopia de hoy?",
+        options: [
+            { text: "Realizar la prueba tras 20 minutos de aclimatación a 22 °C, ya que el esmalte transparente permite el paso de luz del capilaroscopio y el café sin azúcar no altera el flujo.", type: "bad", safety: 0, tech: 0, outcome: "Artefactos ópticos graves por el esmalte y vasoconstricción inducida por cafeína que simulan áreas avasculares falsas.", lesson: "Cualquier laca o gel (incluso transparente) distorsiona la refracción del aceite de inmersión. La cafeína produce vasoconstricción microvascular durante horas.", next: "estacion3" },
+            { text: "Retirar el esmalte semipermanente ahora mismo con torno/lima en consulta para poder aprovechar la cita de hoy tras aplicar aceite de inmersión.", type: "bad", safety: 0, tech: 0, outcome: "El limado o retirada traumática provoca microhemorragias periungueales iatrogénicas que se confunden con daño microangiopático patológico.", lesson: "Cualquier microtraumatismo en el pliegue ungueal o cutícula en las 2 semanas previas invalida la lectura de microhemorragias en la capilaroscopia.", next: "estacion3" },
+            { text: "Posponer y recitar la prueba: indicar retirada suave del esmalte al menos 48-72h antes (sin manipular cutículas en 2 semanas) y abstinencia de cafeína/tabaco 4-6h antes.", type: "good", safety: 0, tech: 1, outcome: "Decisión acertada. Evitas un falso diagnóstico de patrón esclerodermiforme secundario a artefactos ópticos, traumáticos y farmacológicos.", lesson: "La capilaroscopia exige uña totalmente libre de esmalte, ausencia de manicura reciente y abstinencia previa de vasoconstrictores (cafeína, nicotina).", next: "estacion3" }
+        ]
+    },
+    estacion3: {
+        tag: "Estación 3 de 4 • Vigilancia Renal y Seguridad Farmacológica",
+        title: "Control Urinario y Revisión de Hidroxicloroquina",
+        vitals: { TA: "138/88 mmHg", FC: "80 lpm", Temp: "36.6 °C", SatO2: "99%" },
+        introText: "Elena entrega un bote de orina recogido a las 06:00 h (lleva 3 horas en su bolso). En la tira reactiva observas: Proteínas ++, Sangre ++, Nitritos negativos. Revisas su pauta de Hidroxicloroquina 200 mg/día (4 años de tratamiento, peso: 54 kg).",
+        dialogue: "La verdad es que desde hace un año no voy al oculista porque veo perfectamente, y ahora con el invierno tampoco me pongo crema solar porque casi no hay sol.",
+        question: "¿Qué intervención prioritaria realizas sobre su seguridad farmacológica y cribado de toxicidad?",
+        options: [
+            { text: "Mantener su dosis actual (3.7 mg/kg/día, dentro del límite seguro <5 mg/kg/día), pero gestionar interconsulta preferente a Oftalmología (OCT y campimetría) al acercarse a los 5 años de tratamiento y reforzar fotoprotección estricta todo el año.", type: "good", safety: 1, tech: 0, outcome: "Cálculo posológico exacto y prevención efectiva de maculopatía por antipalúdicos y brotes lúpicos inducidos por radiación UVA invernal.", lesson: "Con dosis <5 mg/kg/día de peso real, el cribado oftalmológico anual con OCT-SD y campo visual es obligatorio a partir del 5.º año de exposición.", next: "estacion4" },
+            { text: "Reducir la Hidroxicloroquina a 200 mg días alternos porque con 54 kg supera la dosis máxima permitida y está causando proteinuria por nefrotoxicidad directa.", type: "bad", safety: 0, tech: 0, outcome: "Error grave: 200 mg / 54 kg = 3.7 mg/kg/día (dosis segura). Suspender o infradosificar el antipalúdico en pleno brote dispara el riesgo de daño renal grave.", lesson: "La hidroxicloroquina no es nefrotóxica; al contrario, protege frente a la progresión de la nefritis lúpica y debe mantenerse.", next: "estacion4" },
+            { text: "Tranquilizarla respecto a la vista hasta que note visión borrosa o escotomas, y validar la muestra de orina de hace 3 horas como definitiva para el estudio del sedimento celular.", type: "bad", safety: 0, tech: 0, outcome: "Retraso diagnóstico peligroso: la retinopatía por hidroxicloroquina es irreversible cuando da síntomas, y los cilindros hemáticos se lisan tras >2h sin refrigerar.", lesson: "El cribado oftalmológico detecta daño subclínico antes de la pérdida visual. Además, el sedimento urinario requiere análisis en <2 horas para preservar cilindros.", next: "estacion4" }
+        ]
+    },
+    estacion4: {
+        tag: "Estación 4 de 4 • Salud Reproductiva y Planificación",
+        title: "Deseo Gestacional, Anticoncepción y Brote Activo",
+        vitals: { TA: "140/90 mmHg", FC: "82 lpm", Temp: "36.6 °C", SatO2: "99%" },
+        introText: "Ante la tira reactiva con proteinuria ++, hematuria ++ y TA en límite alto (140/90 mmHg), sospechas actividad lúpica renal incipiente y gestionas valoración médica preferente. Antes de marcharse, Elena plantea una duda.",
+        dialogue: "Mi pareja y yo queremos buscar un embarazo ya. Voy a dejar este mes la píldora anticonceptiva combinada y, en cuanto me salga el test positivo, dejaré también la Hidroxicloroquina para no hacerle daño al bebé.",
+        question: "¿Qué consejo reproductivo y farmacológico basado en la evidencia le proporcionas?",
+        options: [
+            { text: "Apoyar que suspenda la píldora combinada y la Hidroxicloroquina en cuanto busque embarazo, recomendando iniciar únicamente ácido fólico durante 1 mes antes.", type: "bad", safety: 0, tech: 0, outcome: "Alto riesgo materno-fetal: buscar embarazo con sospecha de nefritis activa y suspender hidroxicloroquina provoca brotes graves, preeclampsia y pérdida fetal.", lesson: "Suspender la hidroxicloroquina en el embarazo aumenta significativamente la tasa de brotes lúpicos y complicaciones obstétricas.", next: "FIN" },
+            { text: "Desaconsejar el embarazo ahora (requiere ≥6 meses de remisión clínica/renal), mantener la Hidroxicloroquina (segura en gestación) y sustituir los estrógenos por anticoncepción solo con gestágenos o de barrera.", type: "good", safety: 1, tech: 0, outcome: "Intervención excelente. Proteges a Elena frente al riesgo trombótico de los estrógenos en LES activo y aseguras la continuidad del tratamiento de base.", lesson: "En el LES: 1) Gestación solo tras ≥6 meses inactiva; 2) Contraindicados estrógenos si hay actividad/nefritis o antifosfolípidos; 3) Mantener Hidroxicloroquina.", next: "FIN" },
+{ text: "Indicar que puede buscar embarazo de inmediato siempre que mantenga la Hidroxicloroquina, pero que debe continuar con los anticonceptivos combinados hasta el primer test positivo para regular sus hormonas.", type: "bad", safety: 0, tech: 0, outcome: "Mantener estrógenos en una paciente con sospecha de brote lúpico renal incrementa el riesgo de tromboembolismo y exacerbación de la enfermedad.", lesson: "Los anticonceptivos con estrógenos deben evitarse en pacientes con LES activo, nefropatía o anticuerpos antifosfolípidos positivos.", next: "FIN" }
+]
+}
+};
+let safetyScore = 0, techScore = 0, decisionsLog = [];
+
+function iniciarCaso() {
+    const intro = document.getElementById('screenIntro');
+    const sim = document.getElementById('screenSim');
+    if (intro && sim) {
+        intro.classList.add('hidden');
+        sim.classList.remove('hidden');
+        loadScene('estacion1');
+    }
+}
+
+function loadScene(k) {
+    const sc = SCENES[k];
+    if (!sc) return;
+    document.getElementById('vitalsBar').innerHTML = `<div class="vital-box"><span>TA</span><strong>${sc.vitals.TA}</strong></div><div class="vital-box"><span>FC</span><strong>${sc.vitals.FC}</strong></div><div class="vital-box"><span>Temp</span><strong>${sc.vitals.Temp}</strong></div><div class="vital-box"><span>SatO₂</span><strong>${sc.vitals.SatO2}</strong></div>`;
+    document.getElementById('feedbackArea').classList.add('hidden');
+    document.getElementById('sceneArea').innerHTML = `<span class="station-tag">${sc.tag}</span><h2>${sc.title}</h2><p>${sc.introText}</p><div class="dialogue">"${sc.dialogue}"</div><p><strong>${sc.question}</strong></p><div style="margin-top:1rem;">${sc.options.map((o, i) => `<button class="decision-btn" onclick="choose('${k}', ${i})">${o.text}</button>`).join('')}</div>`;
+}
+
+function choose(k, i) {
+    const o = SCENES[k].options[i];
+    safetyScore += o.safety;
+    techScore += o.tech;
+    decisionsLog.push(o);
+    document.querySelectorAll('.decision-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('feedbackArea');
+    fb.classList.remove('hidden');
+    fb.innerHTML = `<div class="outcome-box ${o.type}"><p>${o.outcome}</p><p style="margin-top:0.5rem;"><strong>💡 Clave Clínica:</strong> ${o.lesson}</p></div><button class="btn-primary" onclick="${o.next === 'FIN' ? 'fin()' : `loadScene('${o.next}')`}">${o.next === 'FIN' ? '📊 Ver Informe Final' : 'Siguiente Estación ➡️'}</button>`;
+}
+
+function fin() {
+    document.getElementById('screenSim').classList.add('hidden');
+    document.getElementById('screenReport').classList.remove('hidden');
+    document.getElementById('repStudentInfo').innerText = `Estudiante: ${document.getElementById('inpName').value || 'Sin nombre'} | Grupo: ${document.getElementById('inpGroup').value || 'Sin grupo'}`;
+    document.getElementById('repTotalScore').innerText = `${(((safetyScore + techScore) / 4) * 10).toFixed(2)} / 10`;
+    document.getElementById('repSafety').innerText = `${safetyScore}/2`;
+    document.getElementById('repTech').innerText = `${techScore}/2`;
+    document.getElementById('repLogList').innerHTML = decisionsLog.map((d, idx) => `<div class="debrief-item"><strong>Estación ${idx + 1}:</strong> ${d.text}<br><small><strong>Clave:</strong> ${d.lesson}</small></div>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const btnStart = document.querySelector('#screenIntro .btn-primary');
+    if (btnStart) {
+        btnStart.addEventListener('click', iniciarCaso);
+    }
+});
+</script>
+</body>
+</html>

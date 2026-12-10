@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<link rel="stylesheet" href="estilo_simulacion.css">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación ECOE 4 (Nivel Avanzado): Osteoporosis y Crisis Gotosa</title>
+    <style>
+        :root { --primary: #b45309; --primary-dark: #78350f; --primary-light: #fffbeb; --bg: #f1f5f9; --surface: #ffffff; --text: #1e293b; --border: #cbd5e1; --success: #10b981; --success-bg: #d1fae5; --danger: #ef4444; --danger-bg: #fee2e2; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.65; }
+        .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 1.3rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; }
+        .card { background: var(--surface); border-radius: 14px; padding: 2.2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+        .hidden { display: none !important; }
+        .patient-banner { background: #fffbeb; border-left: 5px solid #d97706; padding: 1.1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .vitals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; margin-top: 0.8rem; }
+        .vital-box { background: white; padding: 0.5rem; border-radius: 6px; border: 1px solid #fde68a; text-align: center; font-size: 0.9rem; }
+        .vital-box strong { display: block; color: #92400e; font-size: 1.05rem; }
+        .station-tag { display: inline-block; background: var(--primary); color: white; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 99px; margin-bottom: 0.8rem; text-transform: uppercase; }
+        h2 { color: var(--primary-dark); margin-bottom: 1rem; font-size: 1.4rem; }
+        .dialogue { background: #f8fafc; border-left: 4px solid #64748b; padding: 1rem; font-style: italic; margin: 1rem 0; }
+        .decision-btn { display: block; width: 100%; text-align: left; padding: 1rem; margin-bottom: 0.75rem; border: 2px solid var(--border); border-radius: 10px; background: white; cursor: pointer; font-size: 0.98rem; }
+        .decision-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+        .outcome-box { padding: 1.2rem; border-radius: 10px; margin: 1.2rem 0; }
+        .outcome-box.good { background: var(--success-bg); border-left: 5px solid var(--success); color: #064e3b; }
+        .outcome-box.bad { background: var(--danger-bg); border-left: 5px solid var(--danger); color: #7f1d1d; }
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 1rem; }
+        input[type="text"] { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 8px; margin: 0.3rem 0 1rem; font-size: 1rem; }
+        .score-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .score-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+        .score-card .val { font-size: 1.8rem; font-weight: 800; color: var(--primary-dark); }
+        .debrief-item { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
+        @media print { .header, .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+<div class="header"><div><h1>🏥 Simulación ECOE • Caso 4 (Nivel Avanzado)</h1><small>Atención Primaria: Osteoporosis, Polimedicación y Crisis Gotosa</small></div></div>
+<div class="container">
+    <div class="card" id="screenIntro">
+        <span class="station-tag">Briefing Clínico Avanzado</span>
+        <h2>Escenario 4: Paciente Pluripatológico en Consulta de Enfermería</h2>
+        <p>Atiendes a <strong>Antonio, 74 años</strong>, con <strong>Osteoporosis grave (fractura vertebral previa)</strong>, <strong>ERC estadio 3a (FG 48 ml/min)</strong>, HTA en tratamiento con <strong>Hidroclorotiazida</strong> y antecedentes de <strong>Gota</strong>. Toma <strong>Alendronato 70 mg semanal</strong>, <strong>Calcio/Vitamina D</strong> y tiene prescrito <strong>Alopurinol 100 mg</strong> que aún no ha iniciado.</p>
+        <label><strong>Nombre y Apellidos:</strong></label><input type="text" id="inpName" placeholder="Tu nombre completo">
+        <label><strong>Grupo de Simulación:</strong></label><input type="text" id="inpGroup" placeholder="Ej. Grupo A2">
+        <button class="btn-primary" onclick="iniciarCaso()">▶️ Iniciar Simulación Clínica</button>
+    </div>
+    <div class="card hidden" id="screenSim">
+        <div class="patient-banner"><strong>👤 Antonio, 74 años | Osteoporosis, ERC 3a (FG 48), HTA (Tiazida), Gota</strong><div class="vitals-grid" id="vitalsBar"></div></div>
+        <div id="sceneArea"></div><div id="feedbackArea" class="hidden"></div>
+    </div>
+    <div class="card hidden" id="screenReport">
+        <h2>📊 Informe de Evaluación ECOE</h2><p id="repStudentInfo" style="color:#64748b;"></p>
+        <div class="score-grid">
+            <div class="score-card"><div class="val" id="repTotalScore">0 / 10</div><div>Nota Global</div></div>
+            <div class="score-card"><div class="val" id="repSafety">0/2</div><div>Seguridad Farmacológica</div></div>
+            <div class="score-card"><div class="val" id="repTech">0/2</div><div>Cuidados Avanzados</div></div>
+        </div>
+        <div id="repLogList"></div>
+        <div class="no-print"><button class="btn-primary" onclick="window.print()">🖨️ Imprimir / PDF</button> <button class="btn-primary" style="background:#475569;" onclick="location.reload()">🔄 Repetir</button></div>
+    </div>
+</div>
+<script>
+const SCENES = {};
+let safetyScore = 0, techScore = 0, decisionsLog = [];
+function iniciarCaso() { document.getElementById('screenIntro').classList.add('hidden'); document.getElementById('screenSim').classList.remove('hidden'); loadScene('estacion1'); }
+function loadScene(k) {
+    const sc = SCENES[k];
+    document.getElementById('vitalsBar').innerHTML = `<div class="vital-box"><span>TA</span><strong>${sc.vitals.TA}</strong></div><div class="vital-box"><span>FC</span><strong>${sc.vitals.FC}</strong></div><div class="vital-box"><span>Temp</span><strong>${sc.vitals.Temp}</strong></div><div class="vital-box"><span>SatO₂</span><strong>${sc.vitals.SatO2}</strong></div>`;
+    document.getElementById('feedbackArea').classList.add('hidden');
+    document.getElementById('sceneArea').innerHTML = `<span class="station-tag">${sc.tag}</span><h2>${sc.title}</h2><p>${sc.introText}</p><div class="dialogue">"${sc.dialogue}"</div><p><strong>${sc.question}</strong></p><div style="margin-top:1rem;">${sc.options.map((o, i) => `<button class="decision-btn" onclick="choose('${k}', ${i})">${o.text}</button>`).join('')}</div>`;
+}
+function choose(k, i) {
+    const o = SCENES[k].options[i]; safetyScore += o.safety; techScore += o.tech; decisionsLog.push(o);
+    document.querySelectorAll('.decision-btn').forEach(b => b.disabled = true);
+    const fb = document.getElementById('feedbackArea'); fb.classList.remove('hidden');
+    fb.innerHTML = `<div class="outcome-box ${o.type}"><p>${o.outcome}</p><p style="margin-top:0.5rem;"><strong>💡 Clave Clínica:</strong> ${o.lesson}</p></div><button class="btn-primary" onclick="${o.next === 'FIN' ? 'fin()' : `loadScene('${o.next}')`}">${o.next === 'FIN' ? '📊 Ver Informe Final' : 'Siguiente Estación ➡️'}</button>`;
+}
+function fin() {
+    document.getElementById('screenSim').classList.add('hidden'); document.getElementById('screenReport').classList.remove('hidden');
+    document.getElementById('repStudentInfo').innerText = `Estudiante: ${document.getElementById('inpName').value || 'Sin nombre'} | Grupo: ${document.getElementById('inpGroup').value || 'Sin grupo'}`;
+    document.getElementById('repTotalScore').innerText = `${(((safetyScore + techScore) / 4) * 10).toFixed(2)} / 10`;
+    document.getElementById('repSafety').innerText = `${safetyScore} / 2`; document.getElementById('repTech').innerText = `${techScore} / 2`;
+    document.getElementById('repLogList').innerHTML = decisionsLog.map(d => `<div class="debrief-item"><strong>${d.logTitle}</strong><p>${d.outcome}</p><small>${d.lesson}</small></div>`).join('');
+}
+SCENES.estacion1 = {
+    tag: "Estación 1 de 4 • Farmacovigilancia en Osteoporosis", title: "Pauta de Bifosfonatos y Salud Bucodental",
+    vitals: { TA: "136/78", FC: "72 lpm", Temp: "36,5 ºC", SatO2: "97%" },
+    introText: "Revisas la adherencia de Antonio al Alendronato semanal y te comenta que tiene cita con el dentista:",
+    dialogue: "Los domingos me levanto, me tomo el Alendronato con un vaso de agua mineral rica en calcio y me vuelvo a tumbar media hora leyendo. Además, el martes me van a extraer una muela que me molesta.",
+    question: "¿Qué dos errores críticos de seguridad detectas en su relato?",
+    options: [
+        { text: "A) Debe tomarlo con agua pobre en calcio/del grifo (el calcio bloquea su absorción), permanecer erguido ≥ 30 min (tumbarse causa esofagitis) y advertir al dentista antes de extracciones por riesgo de osteonecrosis mandibular.", next: "estacion2", safety: 1, tech: 0, type: "good", logTitle: "Estación 1: ✅ Detección Integral de Riesgos", outcome: "Identificada la interferencia de cationes divalentes (calcio), el riesgo esofágico y la alerta de osteonecrosis mandibular (ONM).", lesson: "Bifosfonatos: ayunas, agua pobre en calcio, erguido ≥ 30 min y revisión dental previa." },
+        { text: "B) El agua mineral con calcio es adecuada para reforzar el hueso, pero debe esperar 15 minutos antes de tumbarse y suspender el alendronato 2 días antes del dentista.", next: "estacion2", safety: 0, tech: 0, type: "bad", logTitle: "Estación 1: ❌ Error en Interacciones y ONM", outcome: "El calcio quela el bifosfonato impidiendo su absorción, 15 min sigue provocando reflujo y suspenderlo 2 días no elimina la vida media ósea de años.", lesson: "Nunca usar agua rica en calcio ni tumbarse antes de 30 min; coordinar siempre con odontología." },
+        { text: "C) Debe tomar el alendronato junto con el desayuno y la vitamina D para mejorar su tolerancia digestiva.", next: "estacion2", safety: 0, tech: 0, type: "bad", logTitle: "Estación 1: ❌ Pérdida Total de Biodisponibilidad", outcome: "Con alimentos la absorción del alendronato cae prácticamente a cero (< 1%).", lesson: "Cualquier alimento o bebida distinta al agua anula su efecto." }
+    ]
+};
+SCENES.estacion2 = {
+    tag: "Estación 2 de 4 • Manejo en Crisis Gotosa y ERC", title: "Podagra Aguda en Paciente con Insuficiencia Renal (FG 48)",
+    vitals: { TA: "148/86", FC: "84 lpm", Temp: "37,1 ºC", SatO2: "98%" },
+    introText: "Antonio presenta artritis aguda en 1ª MTF derecha (EVA 8/10). Recuerda que tiene FG 48 ml/min y toma Hidroclorotiazida:",
+    dialogue: "Como me duele muchísimo, ¿me tomo un Ibuprofeno 600 mg cada 8h y empiezo hoy mismo con el Alopurinol para bajar el ácido úrico rápido?",
+    question: "¿Qué orientación enfermera de seguridad es correcta?",
+    options: [
+        { text: "A) Recomendar Ibuprofeno 600 mg cada 8h durante 5 días e iniciar Alopurinol 100 mg hoy mismo para frenar el ataque.", next: "estacion3", safety: 0, tech: 0, type: "bad", logTitle: "Estación 2: ❌ Doble Error Nefrológico y Reumatológico", outcome: "En ERC estadio 3a (FG 48) los AINEs son nefrotóxicos, e iniciar alopurinol en pleno brote moviliza cristales y empeora la crisis.", lesson: "Evitar AINEs en ERC y nunca iniciar hipouricemiantes en crisis aguda de gota." },
+        { text: "B) Desaconsejar AINEs por su función renal (FG 48), no iniciar Alopurinol en pleno brote agudo, aplicar crioterapia local protegida y consultar al médico para pauta ajustada.", next: "estacion3", safety: 1, tech: 0, type: "good", logTitle: "Estación 2: ✅ Criterio Clínico Avanzado", outcome: "Protegida su función renal y evitado el rebote inflamatorio por inicio precoz de alopurinol.", lesson: "En ERC con gota aguda evitar AINEs, aplicar frío local y demorar el alopurinol 2-4 semanas tras el brote." },
+        { text: "C) Indicar baños de contraste con agua muy caliente en el pie y suspender hoy mismo la hidroclorotiazida por su cuenta.", next: "estacion3", safety: 0, tech: 0, type: "bad", logTitle: "Estación 2: ❌ Error en Termoterapia y Autonomía", outcome: "El calor agrava la inflamación aguda y enfermería no suspende antihipertensivos sin valoración médica.", lesson: "Crioterapia en brote agudo y notificación médica sobre fármacos hiperuricemiantes." }
+    ]
+};
+SCENES.estacion3 = {
+    tag: "Estación 3 de 4 • Seguimiento de Colchicina", title: "Vigilancia de Toxicidad Farmacológica",
+    vitals: { TA: "142/80", FC: "76 lpm", Temp: "36,8 ºC", SatO2: "98%" },
+    introText: "El médico pauta Colchicina ajustada a función renal (0,5 mg cada 12h). A las 24 horas llamas para seguimiento telefónico:",
+    dialogue: "El dolor del pie ha bajado bastante, pero desde esta mañana he tenido 4 deposiciones líquidas y algo de náuseas.",
+    question: "¿Qué indicación debes dar en este seguimiento?",
+    options: [
+        { text: "A) Explicar que la diarrea indica que la colchicina ha alcanzado dosis eficaz y debe continuar tomándola 3 días más.", next: "estacion4", safety: 0, tech: 0, type: "bad", logTitle: "Estación 3: ❌ Concepto Obsoleto Peligroso", outcome: "Dar colchicina hasta provocar diarrea está proscrito por su estrecho margen terapéutico y riesgo de toxicidad grave en ERC.", lesson: "La diarrea y náuseas son los primeros signos de toxicidad por colchicina y obligan a suspenderla." },
+        { text: "B) Indicar suspensión inmediata de la colchicina (la diarrea es el primer signo de toxicidad, agravado por su ERC), asegurar hidratación y avisar al médico.", next: "estacion4", safety: 0, tech: 1, type: "good", logTitle: "Estación 3: ✅ Farmacovigilancia Óptima", outcome: "Frenada a tiempo una intoxicación por colchicina en paciente con aclaramiento renal reducido.", lesson: "Ante diarrea, dolor abdominal o vómitos con colchicina: suspender de inmediato e hidratar." }
+    ]
+};
+SCENES.estacion4 = {
+    tag: "Estación 4 de 4 • Prevención Secundaria de Fracturas", title: "Ejercicio Terapéutico en Osteoporosis Vertebral",
+    vitals: { TA: "134/76", FC: "72 lpm", Temp: "36,6 ºC", SatO2: "98%" },
+    introText: "Dos semanas después, superado el brote, planificas su programa de ejercicio para prevenir nuevas fracturas:",
+    dialogue: "Me han dicho que haga abdominales clásicos tumbado en el suelo doblando bien la espalda hacia delante para fortalecer la columna.",
+    question: "¿Qué prescripción enfermera de ejercicio es segura en osteoporosis vertebral?",
+    options: [
+        { text: "A) Animarlo a hacer abdominales clásicos con flexión anterior del tronco y natación intensiva como único ejercicio.", next: "FIN", safety: 0, tech: 0, type: "bad", logTitle: "Estación 4: ❌ Riesgo de Fractura por Acuñamiento", outcome: "La flexión anterior forzada del tronco (abdominales clásicos) aumenta la presión en los cuerpos vertebrales y causa fracturas por aplastamiento.", lesson: "Contraindicada la flexión anterior forzada de columna; priorizar extensión dorsal y carga gravitatoria." },
+        { text: "B) Contraindicar la flexión anterior forzada del tronco (abdominales clásicos), recomendar extensión dorsal, equilibrio (Tai Chi) y marcha diaria en carga.", next: "FIN", safety: 0, tech: 1, type: "good", logTitle: "Estación 4: ✅ Prescripción Segura en Osteoporosis", outcome: "Programa adaptado que estimula la osteogénesis mediante carga gravitatoria y protege las vértebras.", lesson: "En osteoporosis vertebral: marcha en carga, extensores de espalda y entrenamiento del equilibrio." }
+    ]
+};
+</script>
+</body>
+</html>
