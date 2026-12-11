@@ -1,6 +1,8 @@
 let currentTopic = 0;
-let currentTab = 'temario';
+let currentTab = '';
 let quizState = { idx: 0, score: 0, trapsFailed: 0, log: new Array() };
+let modEstudioAbierto = false;
+let modEntrenoAbierto = false;
 
 function renderApp() {
     const app = document.getElementById('app');
@@ -12,11 +14,6 @@ function renderApp() {
     const topic = window.ASIGNATURA.at(currentTopic);
     const totalCasos = (window.BANCO_CASOS_ENFERMERIA || new Array()).length;
 
-    const temasCol = window.ASIGNATURA.map(function(t, i) {
-        const act = (i === currentTopic && currentTab !== 'docente') ? 'active' : '';
-        return '<button type="button" class="topic-pill-btn ' + act + '" onclick="selectTopic(' + i + ')">' + (t.tituloCorto || 'Tema ' + (i + 1)) + '</button>';
-    }).join('');
-
     app.innerHTML = [
         '<header class="navbar">',
         '<div class="brand-area"><div class="brand-logo">🩺</div><div><div style="display:flex;align-items:center;gap:0.5rem;"><h1 style="font-size:1.15rem;font-weight:800;margin:0;color:#0f172a;">RheumaSim </h1><span class="brand-badge">Enfermería Reumatológica</span></div><small style="color:#64748b;font-size:0.76rem;">Simulación Clínica, Hospital de Día y Consulta </small></div></div>',
@@ -27,15 +24,25 @@ function renderApp() {
 
         '<div id="mainShell" class="app-shell">',
         '<aside id="leftNav" class="left-sidebar no-print">',
-        '<div><div class="nav-section-title">Módulos de Estudio</div><div class="nav-stack">' + temasCol + '</div></div>',
-        '<div><div class="nav-section-title">Entrenamiento Enfermero</div><div class="nav-stack">',
+
+        '<details ' + (modEstudioAbierto ? 'open' : '') + ' ontoggle="modEstudioAbierto = this.open">',
+        '<summary class="nav-section-title" style="cursor:pointer;">Módulos de Estudio</summary>',
+        '<div class="nav-stack">',
         '<button type="button" class="side-nav-btn ' + (currentTab === 'temario' ? 'active' : '') + '" onclick="selectTab(\'temario\')"><span>📘 Temario y Cuidados</span></button>',
         topic.material ? '<button type="button" class="side-nav-btn ' + (currentTab === 'material' ? 'active' : '') + '" onclick="selectTab(\'material\')"><span>🧰 Material y Técnicas</span></button>' : '',
+        '</div>',
+        '</details>',
+
+        '<details ' + (modEntrenoAbierto ? 'open' : '') + ' ontoggle="modEntrenoAbierto = this.open">',
+        '<summary class="nav-section-title" style="cursor:pointer;">Entrenamiento Enfermero</summary>',
+        '<div class="nav-stack">',
         topic.preguntas ? '<button type="button" class="side-nav-btn ' + (currentTab === 'preguntas' ? 'active' : '') + '" onclick="selectTab(\'preguntas\')"><span>📝 Test Avanzado</span><span style="font-size:0.72rem;background:#ecfdf5;color:#065f46;padding:1px 7px;border-radius:99px;font-weight:800;">' + topic.preguntas.length + '</span></button>' : '',
         '<button type="button" class="side-nav-btn ' + (currentTab === 'casos' ? 'active' : '') + '" onclick="selectTab(\'casos\')"><span>🏥 Casos Clínicos </span><span style="font-size:0.72rem;background:#10b981;color:white;padding:1px 7px;border-radius:99px;font-weight:800;">' + totalCasos + '</span></button>',
         '<button type="button" class="side-nav-btn ' + (currentTab === 'escalas' ? 'active' : '') + '" onclick="selectTab(\'escalas\')"><span>🎯 Escalas y Retos NIC</span></button>',
         '<button type="button" class="side-nav-btn ' + (currentTab === 'fame' ? 'active' : '') + '" onclick="selectTab(\'fame\')"><span>🛡️ Seguridad FAME</span></button>',
-        '</div></div>',
+        '</div>',
+        '</details>',
+
         '</aside>',
 
         '<main class="main-workspace"><div class="card-panel" id="mainPanel"></div></main>',
@@ -52,6 +59,43 @@ function renderPanel() {
     const panel = document.getElementById('mainPanel');
     const topic = window.ASIGNATURA.at(currentTopic);
     if (!panel) return;
+
+    if (!currentTab) {
+        panel.innerHTML = [
+            '<div style="padding:1.25rem 0.75rem;max-width:820px;margin:0 auto;">',
+            
+            '<div style="border-bottom:1.5px solid #e2e8f0;padding-bottom:1rem;margin-bottom:1.25rem;">',
+            '<span style="background:#ecfdf5;color:#065f46;font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:0.4px;">GUÍA DOCENTE Y SIMULACIÓN</span>',
+            '<h2 style="margin:0.65rem 0 0.3rem 0;color:#0f172a;font-size:1.45rem;">Enfermería Reumatológica y Cuidados Crónicos</h2>',
+            '<p style="margin:0;color:#64748b;font-size:0.9rem;">Entorno virtual de aprendizaje clínico para Hospital de Día Médico y Consulta de Reumatología.</p>',
+            '</div>',
+
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.15rem;margin-bottom:1.25rem;">',
+            '<h3 style="margin:0 0 0.65rem 0;font-size:1rem;color:#0f172a;">🎯 Competencias y Objetivos de Aprendizaje</h3>',
+            '<ul style="margin:0;padding-left:1.25rem;color:#334155;font-size:0.88rem;line-height:1.6;">',
+            '<li>Valorar integralmente al paciente con patología musculoesquelética y autoinmune sistémica.</li>',
+            '<li>Aplicar escalas clinimétricas validadas (DAS28, BASDAI, EVA) y planificar cuidados NANDA-NIC-NOC.</li>',
+            '<li>Gestionar de forma segura la administración, monitorización y educación sanitaria de FAME y terapias biológicas.</li>',
+            '<li>Preparar material y asistir en técnicas diagnósticas y terapéuticas habituales en consulta (artrocentesis, infiltraciones).</li>',
+            '</ul>',
+            '</div>',
+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">',
+            '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:1rem;background:#ffffff;">',
+            '<h4 style="margin:0 0 0.35rem 0;font-size:0.92rem;color:#065f46;">1. Módulos de Estudio</h4>',
+            '<p style="margin:0;font-size:0.83rem;color:#475569;line-height:1.45;">Despliega la primera carpeta del menú izquierdo para revisar los fundamentos teóricos, protocolos de cuidados y el inventario de material clínico.</p>',
+            '</div>',
+            '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:1rem;background:#ffffff;">',
+            '<h4 style="margin:0 0 0.35rem 0;font-size:0.92rem;color:#065f46;">2. Entrenamiento Enfermero</h4>',
+            '<p style="margin:0;font-size:0.83rem;color:#475569;line-height:1.45;">Abre la segunda carpeta para poner a prueba tus conocimientos con cuestionarios avanzados, casos clínicos reales, escalas y alertas de farmacovigilancia.</p>',
+            '</div>',
+            '</div>',
+
+            '</div>'
+        ].join('');
+        return;
+    }
+
     if (currentTab === 'temario') panel.innerHTML = topic.temario || '<p>Contenido en desarrollo.</p>';
     else if (currentTab === 'material') panel.innerHTML = topic.material || '<p>Sin material asociado.</p>';
     else if (currentTab === 'preguntas') renderQuiz(panel, topic.preguntas);

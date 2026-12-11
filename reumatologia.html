@@ -553,6 +553,61 @@ th { background: #f8fafc; color: var(--text); font-weight: 800; text-transform: 
     <script src="casos_enfermeria.js"></script>
     <script src="docente_ia.js"></script>
     <script src="motor.js"></script>
+<script>
+function renderPanel() {
+    const panel = document.getElementById('mainPanel');
+    const topic = window.ASIGNATURA.at(currentTopic);
+    if (!panel) return;
+
+    if (currentTab === 'temario') panel.innerHTML = topic.temario || '<p>Contenido en desarrollo.</p>';
+    else if (currentTab === 'material') panel.innerHTML = topic.material || '<p>Sin material asociado.</p>';
+    else if (currentTab === 'preguntas') renderQuiz(panel, topic.preguntas);
+    else if (currentTab === 'casos') renderGaleriaCasos(panel);
+    else if (currentTab === 'escalas') renderEscalasView(panel);
+    else if (currentTab === 'fame') renderFameView(panel);
+    else {
+        panel.innerHTML = [
+            '<div style="padding:1.25rem 0.75rem;max-width:820px;margin:0 auto;">',
+            '<div style="border-bottom:1.5px solid #e2e8f0;padding-bottom:1rem;margin-bottom:1.25rem;">',
+            '<span style="background:#ecfdf5;color:#065f46;font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:0.4px;">GUÍA DOCENTE Y SIMULACIÓN</span>',
+            '<h2 style="margin:0.65rem 0 0.3rem 0;color:#0f172a;font-size:1.45rem;">Enfermería Reumatológica y Cuidados Crónicos</h2>',
+            '<p style="margin:0;color:#64748b;font-size:0.9rem;">Entorno virtual de aprendizaje clínico para Hospital de Día Médico y Consulta de Reumatología.</p>',
+            '</div>',
+
+            '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.15rem;margin-bottom:1.25rem;">',
+            '<h3 style="margin:0 0 0.65rem 0;font-size:1rem;color:#0f172a;">🎯 Competencias y Objetivos de Aprendizaje</h3>',
+            '<ul style="margin:0;padding-left:1.25rem;color:#334155;font-size:0.88rem;line-height:1.6;">',
+            '<li>Valorar integralmente al paciente con patología musculoesquelética y autoinmune sistémica.</li>',
+            '<li>Aplicar escalas clinimétricas validadas (DAS28, BASDAI, EVA) y planificar cuidados NANDA-NIC-NOC.</li>',
+            '<li>Gestionar de forma segura la administración, monitorización y educación sanitaria de FAME y terapias biológicas.</li>',
+            '<li>Preparar material y asistir en técnicas diagnósticas y terapéuticas habituales en consulta (artrocentesis, infiltraciones).</li>',
+            '</ul>',
+            '</div>',
+
+            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;">',
+            '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:1rem;background:#ffffff;">',
+            '<h4 style="margin:0 0 0.35rem 0;font-size:0.92rem;color:#065f46;">1. Módulos de Estudio</h4>',
+            '<p style="margin:0;font-size:0.83rem;color:#475569;line-height:1.45;">Despliega la primera carpeta del menú izquierdo para revisar los fundamentos teóricos, protocolos de cuidados y el inventario de material clínico.</p>',
+            '</div>',
+            '<div style="border:1px solid #e2e8f0;border-radius:10px;padding:1rem;background:#ffffff;">',
+            '<h4 style="margin:0 0 0.35rem 0;font-size:0.92rem;color:#065f46;">2. Entrenamiento Enfermero</h4>',
+            '<p style="margin:0;font-size:0.83rem;color:#475569;line-height:1.45;">Abre la segunda carpeta para poner a prueba tus conocimientos con cuestionarios avanzados, casos clínicos reales, escalas y alertas de farmacovigilancia.</p>',
+            '</div>',
+            '</div>',
+            '</div>'
+        ].join('');
+    }
+}
+renderPanel();
+</script>
+
+
+
+
+
+
+
+
 </body>
 </html>
 
