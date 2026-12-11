@@ -1,143 +1,236 @@
+/* =========================================================
+   RHEUMASIM ECOE PRO - MONITOR HOSPITALARIO Y SIMULACIÓN
+   ========================================================= */
 :root {
-    --primary: #10b981;
-    --primary-dark: #059669;
-    --primary-soft: #ecfdf5;
-    --slate-900: #0f172a;
-    --slate-800: #1e293b;
-    --slate-600: #475569;
-    --bg-app: #f1f5f9;
-    --card-bg: #ffffff;
-    --border-light: #e2e8f0;
-    --danger: #dc2626;
-    --warning: #f59e0b;
+  --rs-primary: #0f766e;
+  --rs-primary-dark: #115e59;
+  --rs-primary-light: #f0fdfa;
+  --rs-accent: #0284c7;
+  --rs-bg: #f1f5f9;
+  --rs-surface: #ffffff;
+  --rs-text: #0f172a;
+  --rs-muted: #475569;
+  --rs-border: #e2e8f0;
+  --rs-monitor-bg: #0f172a;
+  --rs-monitor-card: #1e293b;
 }
-
-* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
-    color: var(--slate-900);
-    line-height: 1.6;
-    padding: 1.5rem;
+  background: var(--rs-bg) !important;
+  color: var(--rs-text) !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
 }
 
-.sim-container, .container, main {
-    max-width: 1120px;
-    margin: 0 auto;
-    background: var(--card-bg);
-    border-radius: 20px;
-    border: 1px solid var(--border-light);
-    box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
-    padding: 2.2rem;
-    position: relative;
-    overflow: hidden;
+/* Cabecera Hospitalaria */
+.header {
+  background: linear-gradient(135deg, #064e3b 0%, #0f766e 60%, #0284c7 100%) !important;
+  padding: 1.4rem 2.2rem !important;
+  box-shadow: 0 4px 20px rgba(6, 78, 59, 0.2) !important;
+  border-bottom: 3px solid #34d399;
 }
 
-.sim-container::before, main::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 6px;
-    background: linear-gradient(90deg, #059669, #10b981, #0284c7);
+.header h1 {
+  font-size: 1.45rem !important;
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-h1, h2 {
-    color: var(--slate-900);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.75rem;
+.header small {
+  color: #a7f3d0 !important;
+  font-size: 0.9rem !important;
+  font-weight: 500;
 }
 
-h3 {
-    color: #065f46;
-    background: var(--primary-soft);
-    border-left: 4px solid var(--primary);
-    padding: 0.65rem 1rem;
-    border-radius: 0 10px 10px 0;
-    font-size: 1.05rem;
-    margin: 1.4rem 0 0.8rem;
-}
-.ehr-header, .patient-card, .cabecera-paciente {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: #ffffff;
-    padding: 1.4rem 1.6rem;
-    border-radius: 16px;
-    margin-bottom: 1.3rem;
-    border: 1px solid #334155;
-    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+/* Contenedor Principal */
+.container {
+  max-width: 980px !important;
+  margin: 2rem auto !important;
 }
 
-.vitals-bar, .constantes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
-    gap: 0.75rem;
-    margin: 1rem 0;
+.card {
+  background: var(--rs-surface) !important;
+  border-radius: 16px !important;
+  padding: 2.2rem !important;
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid var(--rs-border) !important;
+}
+
+/* Etiqueta de Estación ECOE */
+.station-tag {
+  background: #ecfdf5 !important;
+  color: #065f46 !important;
+  border: 1px solid #a7f3d0 !important;
+  padding: 0.35rem 0.9rem !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.6px;
+}
+
+/* =========================================================
+   MONITOR MULTIPARAMÉTRICO DE CONSTANTES (ESTILO UCI/H.DÍA)
+   ========================================================= */
+.patient-banner {
+  background: var(--rs-monitor-bg) !important;
+  color: #f8fafc !important;
+  border-left: 6px solid #10b981 !important;
+  border-radius: 14px !important;
+  padding: 1.3rem 1.5rem !important;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22) !important;
+  margin-bottom: 1.8rem !important;
+  position: relative;
+}
+
+.patient-banner > strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  color: #e2e8f0;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Indicador LED vivo en la esquina del monitor */
+.patient-banner::after {
+  content: "● MONITOR EN VIVO";
+  position: absolute;
+  top: 1.25rem;
+  right: 1.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #34d399;
+  letter-spacing: 0.8px;
+  animation: pulseLed 1.8s infinite;
+}
+
+@keyframes pulseLed {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.vitals-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+  gap: 0.85rem !important;
+  margin-top: 1rem !important;
 }
 
 .vital-box {
-    background: #0f172a;
-    color: #34d399;
-    padding: 0.75rem 0.9rem;
-    border-radius: 12px;
-    border: 1px solid #1e293b;
-    text-align: center;
-    font-family: 'JetBrains Mono', monospace;
+  background: var(--rs-monitor-card) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 10px !important;
+  padding: 0.75rem 0.6rem !important;
+  color: #94a3b8 !important;
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
 }
 
-.vital-box span {
-    display: block;
-    font-size: 0.7rem;
-    color: #94a3b8;
-    text-transform: uppercase;
-    font-weight: 700;
+.vital-box strong {
+  display: block !important;
+  color: #38bdf8 !important;
+  font-size: 1.35rem !important;
+  font-family: 'Consolas', 'Courier New', monospace !important;
+  margin-top: 4px;
+  letter-spacing: -0.5px;
 }
 
-.vital-box strong { font-size: 1.15rem; font-weight: 800; }
-
-button, .option-btn, .btn-action {
-    font-family: inherit;
-    font-weight: 700;
-    border-radius: 12px;
-    padding: 0.85rem 1.2rem;
-    border: 1.5px solid #cbd5e1;
-    background: #ffffff;
-    color: var(--slate-900);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+/* =========================================================
+   DIÁLOGO DEL PACIENTE Y BOTONES DE DECISIÓN CLÍNICA
+   ========================================================= */
+.dialogue {
+  background: #f0f9ff !important;
+  border: 1px solid #bae6fd !important;
+  border-left: 5px solid #0284c7 !important;
+  border-radius: 10px !important;
+  padding: 1.1rem 1.3rem !important;
+  color: #0c4a6e !important;
+  font-style: normal !important;
+  font-size: 0.98rem;
+  margin: 1.2rem 0 !important;
 }
 
-button:hover, .option-btn:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.2);
+.decision-btn {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100% !important;
+  padding: 1.05rem 1.25rem !important;
+  margin-bottom: 0.8rem !important;
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-size: 0.96rem !important;
+  font-weight: 500;
+  line-height: 1.45;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
-.btn-primary, .btn-action {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    color: #ffffff;
-    border: none;
+.decision-btn:hover:not(:disabled) {
+  border-color: #0f766e !important;
+  background: #f0fdfa !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.12) !important;
 }
 
-.btn-primary:hover, .btn-action:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
-    color: #ffffff;
+.decision-btn:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
 }
 
-textarea, input[type="text"], select {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 12px;
-    font-family: inherit;
-    font-size: 0.92rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
+/* Botones de Acción Principales */
+.btn-primary {
+  background: linear-gradient(135deg, #0f766e, #059669) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 0.85rem 1.6rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+  transition: transform 0.15s, box-shadow 0.15s !important;
 }
 
-textarea:focus, input[type="text"]:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35) !important;
+}
+
+/* Cajas de Resultado / Debriefing */
+.outcome-box {
+  border-radius: 12px !important;
+  padding: 1.3rem 1.5rem !important;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  animation: fadeSlide 0.3s ease-out;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Informe Final ECOE */
+.score-card {
+  background: #ffffff !important;
+  border: 1.5px solid #e2e8f0 !important;
+  border-top: 5px solid #0f766e !important;
+  border-radius: 12px !important;
+  padding: 1.25rem !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.score-card .val {
+  color: #0f766e !important;
+  font-size: 2rem !important;
+}
+
+.debrief-item {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 1.1rem 1.3rem !important;
 }

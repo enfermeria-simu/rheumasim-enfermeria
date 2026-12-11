@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RheumaSim • Enfermería Reumatológica</title>
+
    <style>
 @import url('https://googleapis.com');
 
@@ -269,6 +270,170 @@ th { background: #f8fafc; color: var(--text); font-weight: 800; text-transform: 
 @media (max-width: 1024px) {
     .sim-split { grid-template-columns: 1fr; }
     .hce-sticky { position: static; }
+}
+/* =========================================================
+   MODERNIZACIÓN DE ESCALAS Y RETOS NIC (RHEUMASIM PRO)
+   ========================================================= */
+
+/* 1. Tarjeta del Paciente (Entrevista Clínica) */
+#retoPatientBox {
+  background: linear-gradient(135deg, #064e3b 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  padding: 1.4rem 1.6rem !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.25) !important;
+  margin-bottom: 1.5rem !important;
+  position: relative;
+  border-left: 6px solid #34d399;
+  font-size: 0.98rem !important;
+  line-height: 1.6 !important;
+}
+
+/* Etiqueta superior de la escala dentro de la tarjeta */
+.rs-badge-escala {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(4px);
+  color: #a7f3d0 !important;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 0.85rem;
+}
+
+/* 2. Contenedor de Preguntas */
+#retoFormBox {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+}
+
+.rs-sec-titulo {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin: 0 0 0.9rem 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Cuadrícula 2 columnas para los ítems de la escala */
+.rs-grid-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin-bottom: 1.6rem;
+}
+
+/* 3. Tarjetas Clicables (Reemplazan checkboxes y radios pequeños) */
+.rs-card-opcion {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 12px !important;
+  background: #f8fafc !important;
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 12px 15px !important;
+  font-size: 0.88rem !important;
+  line-height: 1.45 !important;
+  color: #334155 !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  margin-bottom: 8px !important;
+}
+
+.rs-card-opcion:hover {
+  background: #ffffff !important;
+  border-color: #10b981 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
+/* Estilo cuando está marcado */
+.rs-card-opcion:has(input:checked) {
+  background: #ecfdf5 !important;
+  border-color: #059669 !important;
+  color: #064e3b !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.14);
+}
+
+.rs-card-opcion input[type="checkbox"],
+.rs-card-opcion input[type="radio"] {
+  accent-color: #059669;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Estados visuales tras corregir (Acierto / Error) */
+.rs-card-opcion.rs-is-correct {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #14532d !important;
+}
+
+.rs-card-opcion.rs-is-wrong {
+  background: #fee2e2 !important;
+  border-color: #dc2626 !important;
+  color: #7f1d1d !important;
+}
+
+/* 4. Panel de Feedback Clínico (Perla Docente) */
+.rs-feedback-card {
+  margin-top: 1.25rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 12px;
+  animation: rsFadeIn 0.3s ease-out;
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+.rs-feedback-ok {
+  background: #ecfdf5;
+  border: 1.5px solid #34d399;
+  color: #065f46;
+}
+
+.rs-feedback-err {
+  background: #fef2f2;
+  border: 1.5px solid #f87171;
+  color: #991b1b;
+}
+
+.rs-btn-siguiente {
+  margin-top: 1rem;
+  background: #0f172a;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+
+.rs-btn-siguiente:hover {
+  background: #1e293b;
+}
+
+@keyframes rsFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 </style>

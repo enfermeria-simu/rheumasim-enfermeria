@@ -61,86 +61,238 @@ function renderPanel() {
 }
 function renderGaleriaCasos(panel) {
     const lista = window.BANCO_CASOS_ENFERMERIA || new Array();
+    const completados = JSON.parse(localStorage.getItem('rs_casos_ok') || '[]');
+
     const cards = lista.map(function(c, idx) {
         const esCustom = (c.id || '').startsWith('custom_') || (c.id || '').startsWith('sim_');
-        const badgeStyle = esCustom ? 'background:#fef3c7;color:#92400e;border-color:#fcd34d;' : '';
-        return '<div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;">' +
-            '<div><span class="cat-tag" style="' + badgeStyle + '">' + (c.categoria || 'Enfermería Reumatológica') + '</span>' +
-            '<h4 style="margin:0.65rem 0 0.35rem;font-size:1.02rem;color:#0f172a;">' + c.titulo + '</h4>' +
-            '<p style="font-size:0.82rem;color:#64748b;margin-bottom:0.5rem;"><strong>Paciente:</strong> ' + c.pac + '</p>' +
-            '<p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">' + c.cui + '</p></div>' +
-            '<button type="button" class="btn-action" style="width:100%;margin:0;" onclick="iniciarSimulacionSplit(' + idx + ')">▶️ Entrar a Simulación</button></div>';
+        const yaHecho = completados.includes(idx);
+        const catText = c.categoria || 'Enfermería Reumatológica';
+
+        const badgeStyle = esCustom
+            ? 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;'
+            : 'background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;';
+
+        const estadoBadge = yaHecho
+            ? '<span style="background:#dcfce7;color:#166534;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;">✅ Completado</span>'
+            : '<span style="background:#f1f5f9;color:#475569;font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:999px;">⏱️ 10-15 min</span>';
+
+        return `
+            <div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;border-radius:14px;border:1.5px solid ${yaHecho ? '#86efac' : '#e2e8f0'};padding:1.35rem;transition:transform 0.2s,box-shadow 0.2s;">
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:0.75rem;">
+                        <span class="cat-tag" style="${badgeStyle}margin:0;">${catText}</span>
+                        ${estadoBadge}
+                    </div>
+                    <h4 style="margin:0 0 0.55rem 0;font-size:1.04rem;color:#0f172a;line-height:1.35;">${c.titulo}</h4>
+                    <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;padding:0.5rem 0.7rem;border-radius:8px;margin-bottom:0.75rem;border:1px solid #e2e8f0;">
+                        <span style="font-size:1.1rem;">🩺</span>
+                        <span style="font-size:0.8rem;color:#334155;font-weight:600;">${c.pac}</span>
+                    </div>
+                    <p style="font-size:0.84rem;color:#475569;margin-bottom:1.1rem;line-height:1.45;">
+                        <strong>Escenario:</strong> ${c.pat || 'Valoración clínica integral, toma de decisiones y plan de cuidados NANDA-NIC.'}
+                    </p>
+                </div>
+                <button type="button" class="btn-action" style="width:100%;margin:0;padding:0.7rem;border-radius:10px;font-weight:700;" onclick="iniciarSimulacionSplit(${idx})">
+                    ${yaHecho ? '🔄 Repetir Simulación' : '▶️ Iniciar Caso Clínico →'}
+                </button>
+            </div>
+        `;
     }).join('');
 
-    const simsExternas = [
-        '<h3 style="margin-top:0;">🖥️ Simulaciones Clínicas Completas (Estaciones 1 a 4)</h3>',
-        '<div class="material-grid" style="margin-bottom:2rem;">',
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">SIMULACIÓN 1 • AR</span><h4 style="margin:0.5rem 0 0.25rem;">1. Artritis Reumatoide en Hospital de Día</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Metotrexato SC, infusión de Infliximab IV y manejo de reacción infusional.</p><a href="simulacion1.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 1</a></div>',
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">SIMULACIÓN 2 • TÉCNICAS</span><h4 style="margin:0.5rem 0 0.25rem;">2. Artrocentesis en Rodilla y Gota</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Técnica estéril, selección de tubos sinovial y control glucémico en DM2.</p><a href="simulacion2.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 2</a></div>',
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">SIMULACIÓN 3 • LES</span><h4 style="margin:0.5rem 0 0.25rem;">3. Consulta de Enfermedades Autoinmunes</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Fenómeno de Raynaud, crioglobulinas a 37 ºC y capilaroscopia periungueal.</p><a href="simulacion3.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 3</a></div>',
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">SIMULACIÓN 4 • CRÓNICOS</span><h4 style="margin:0.5rem 0 0.25rem;">4. Gota Crónica y Osteoporosis</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Polimedicación, ERC estadio 3a, riesgo de caídas y ajuste de alopurinol.</p><a href="simulacion4.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 4</a></div>',
-        '</div>'
-    ].join('');
+    const simsExternas = `
+        <div style="margin-bottom:2.2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+                <h3 style="margin:0;font-size:1.1rem;color:#0f172a;">🖥️ Simulaciones ECOE Interactivas (Estaciones 1 a 4)</h3>
+                <span style="font-size:0.78rem;color:#0284c7;font-weight:700;background:#e0f2fe;padding:3px 10px;border-radius:999px;">Monitor en Vivo + Informe PDF</span>
+            </div>
+            <div class="material-grid">
+                <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 1 • AR</span>
+                    <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">1. Artritis Reumatoide en Hospital de Día</h4>
+                    <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Metotrexato SC, infusión de Infliximab IV y manejo urgente de reacción infusional.</p>
+                    <a href="simulacion1.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 1</a>
+                </div>
+                <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 2 • TÉCNICAS</span>
+                    <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">2. Artrocentesis en Rodilla y Gota</h4>
+                    <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Técnica estéril, selección de tubos sinovial y control glucémico en DM2.</p>
+                    <a href="simulacion2.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 2</a>
+                </div>
+                <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 3 • LES</span>
+                    <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">3. Consulta de Enfermedades Autoinmunes</h4>
+                    <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Fenómeno de Raynaud, crioglobulinas a 37 ºC y capilaroscopia periungueal.</p>
+                    <a href="simulacion3.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 3</a>
+                </div>
+                <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 4 • CRÓNICOS</span>
+                    <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">4. Gota Crónica y Osteoporosis</h4>
+                    <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Polimedicación, ERC estadio 3a, riesgo de caídas y ajuste de alopurinol.</p>
+                    <a href="simulacion4.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 4</a>
+                </div>
+            </div>
+        </div>
+    `;
 
-    panel.innerHTML = '<div class="hero-banner"><div><span class="hero-pill">SIMULADOR CLÍNICO INTERACTIVO • 100% ENFERMERÍA</span><h2 style="margin-top:0.5rem;">🏥 Casos Clínicos y Simulaciones (12 Escenarios)</h2><p style="font-size:0.88rem;opacity:0.92;margin-top:0.3rem;">Accede a tus 4 simulaciones completas en pantalla independiente y entrena con los 8 escenarios interactivos.</p></div></div>' +
-        simsExternas +
-        '<h3>📋 Banco de Casos Clínicos Interactivos (Monitor + Entrega Docente)</h3>' +
-        '<div class="material-grid">' + cards + '</div>';
+    panel.innerHTML = `
+        <div style="background:linear-gradient(135deg, #064e3b 0%, #047857 100%);color:white;padding:1.5rem 1.8rem;border-radius:14px;margin-bottom:1.6rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 8px 20px rgba(6,78,59,0.18);">
+            <div>
+                <span style="font-size:0.74rem;font-weight:800;letter-spacing:0.8px;color:#6ee7b7;text-transform:uppercase;">Simulador Clínico Interactivo • 100% Enfermería</span>
+                <h2 style="margin:4px 0;font-size:1.45rem;color:white;">🏥 Casos Clínicos de Enfermería Reumatológica</h2>
+                <p style="margin:0;font-size:0.88rem;color:#d1fae5;">Entrena valoración NANDA, educación terapéutica y seguridad del paciente en pantalla dividida.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.14);padding:0.65rem 1rem;border-radius:10px;text-align:center;backdrop-filter:blur(4px);">
+                <div style="font-size:1.25rem;font-weight:800;color:#ffffff;">${completados.length} / ${lista.length}</div>
+                <div style="font-size:0.72rem;color:#a7f3d0;text-transform:uppercase;font-weight:700;">Casos Resueltos</div>
+            </div>
+        </div>
+        ${simsExternas}
+        <h3 style="margin:0 0 1rem 0;font-size:1.1rem;color:#0f172a;">📋 Casos Clínicos en Pantalla Dividida (${lista.length} escenarios)</h3>
+        <div class="material-grid">${cards}</div>
+    `;
 }
 
 
 window.iniciarSimulacionSplit = function(idx) {
     const c = (window.BANCO_CASOS_ENFERMERIA || new Array()).at(idx);
     if (!c) return;
+    window.currentSimIdx = idx;
     const panel = document.getElementById('mainPanel');
-    window.respSimTest = new Array('Sin responder', 'Sin responder', 'Sin responder', 'Sin responder', 'Sin responder');
+    const totalPreg = (c.test || new Array()).length;
+    window.respSimTest = new Array(totalPreg).fill('Sin responder');
 
     const vitals = (c.con || '').split('|').map(function(item) {
         const p = item.split(':');
-        return '<div class="vital-box"><span>' + (p.at(0) || '').trim() + '</span><strong>' + (p.at(1) || '').trim() + '</strong></div>';
+        return `<div class="vital-box" style="background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:0.55rem 0.4rem;">
+            <span style="color:#94a3b8;font-size:0.7rem;text-transform:uppercase;font-weight:700;">${(p.at(0) || '').trim()}</span>
+            <strong style="color:#38bdf8;font-family:'Consolas',monospace;font-size:1.1rem;display:block;margin-top:2px;">${(p.at(1) || '').trim()}</strong>
+        </div>`;
     }).join('');
 
     const testHTML = (c.test || new Array()).map(function(it, i) {
+        const enunciadoLimpio = it.q.replace(/\[TRAMPA\]\s*/gi, '');
         const ops = it.ops.map(function(op, j) {
             const letra = new Array('A', 'B', 'C', 'D').at(j);
             const esOk = (j === it.ok) ? '1' : '0';
             const trampa = it.q.includes('TRAMPA') ? '1' : '0';
-            return '<button type="button" class="option-btn" data-q="' + i + '" data-letra="' + letra + '" data-ok="' + esOk + '" data-trampa="' + trampa + '" onclick="seleccionarOpcionSim(this)">' + letra + ') ' + op + '</button>';
+            return `<button type="button" class="option-btn" style="border-radius:10px;padding:0.85rem 1rem;margin-bottom:0.55rem;text-align:left;transition:all 0.2s;" data-q="${i}" data-letra="${letra}" data-ok="${esOk}" data-trampa="${trampa}" onclick="seleccionarOpcionSim(this)">
+                <strong style="display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;background:#e2e8f0;color:#0f172a;border-radius:6px;margin-right:8px;font-size:0.8rem;">${letra}</strong> ${op}
+            </button>`;
         }).join('');
-        return '<div style="margin-bottom:1.1rem;padding-bottom:0.8rem;border-bottom:1px solid #e2e8f0;"><p style="font-weight:700;margin-bottom:0.5rem;font-size:0.93rem;">' + it.q + '</p>' + ops + '</div>';
+        return `<div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:1.1rem 1.2rem;margin-bottom:1rem;box-shadow:0 2px 6px rgba(0,0,0,0.02);">
+            <p style="font-weight:700;margin:0 0 0.7rem 0;font-size:0.94rem;color:#0f172a;">${enunciadoLimpio}</p>
+            ${ops}
+            <div id="sim-trampa-msg-${i}" class="hidden" style="margin-top:0.5rem;background:#fef2f2;border-left:4px solid #dc2626;color:#991b1b;padding:0.55rem 0.8rem;border-radius:6px;font-size:0.82rem;font-weight:600;">
+                ⚠️ Alerta de Seguridad del Paciente: Has seleccionado una opción de riesgo clínico. Revisa la pauta segura.
+            </div>
+        </div>`;
     }).join('');
 
-    panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;flex-wrap:wrap;gap:0.6rem;">' +
-        '<span class="cat-tag">' + (c.categoria || 'SIMULACIÓN') + '</span>' +
-        '<button type="button" class="btn-action" style="margin:0;background:#475569;padding:0.55rem 1rem;" onclick="selectTab(\'casos\')">← Volver a Casos</button></div>' +
+    panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;flex-wrap:wrap;gap:0.6rem;background:#f8fafc;padding:0.75rem 1rem;border-radius:12px;border:1px solid #e2e8f0;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="cat-tag" style="margin:0;">${c.categoria || 'SIMULACIÓN CLÍNICA'}</span>
+                <span style="font-weight:700;color:#0f172a;font-size:0.95rem;">${c.titulo}</span>
+            </div>
+            <button type="button" class="btn-action" style="margin:0;background:#475569;padding:0.5rem 1rem;border-radius:8px;" onclick="selectTab('casos')">← Volver al Catálogo</button>
+        </div>
 
-        '<div class="sim-split">' +
-        '<div class="hce-sticky">' +
-        '<div style="background:#0f172a;color:white;padding:1.1rem;border-radius:12px;margin-bottom:0.9rem;">' +
-        '<div style="font-size:0.68rem;color:#5eead4;font-weight:800;">HISTORIA CLÍNICA ELECTRÓNICA</div>' +
-        '<h3 style="color:white;background:none;border:none;padding:0;margin:0.25rem 0;font-size:1.1rem;">' + c.pac + '</h3>' +
-        '<p style="color:#cbd5e1;font-size:0.8rem;margin:0;"><strong>Antecedentes:</strong> ' + c.ant + '</p>' +
-        '<span style="display:inline-block;margin-top:0.5rem;background:#dc2626;padding:3px 9px;border-radius:6px;font-size:0.75rem;font-weight:800;">⚠️ ' + c.ale + '</span></div>' +
-        '<div class="vitals-bar">' + vitals + '</div>' +
-        '<div class="nanda-box" style="font-size:0.85rem;margin:0.8rem 0;"><strong>🩺 Situación Clínica:</strong> ' + c.pat + '<br><br><strong>Valoración Enfermería:</strong> ' + c.cli + '</div>' +
-        '<div style="font-size:0.83rem;color:#334155;margin-bottom:0.7rem;"><strong>🔬 Analítica:</strong> ' + c.ana + '<br><strong>🩻 Pruebas:</strong> ' + c.img + '</div>' +
-        '<div class="nursing-box" style="font-size:0.85rem;margin:0;"><strong>💊 Tratamiento Prescrito:</strong> ' + c.med + '</div>' +
-        '</div>' +
+        <div class="sim-split">
+            <div class="hce-sticky">
+                <div style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 100%);color:white;padding:1.25rem;border-radius:14px;margin-bottom:0.9rem;box-shadow:0 8px 20px rgba(15,23,42,0.18);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                        <span style="font-size:0.7rem;color:#34d399;font-weight:800;letter-spacing:0.6px;">📋 HISTORIA CLÍNICA ELECTRÓNICA</span>
+                        <span style="font-size:0.7rem;color:#38bdf8;font-weight:800;">● MONITOR ACTIVO</span>
+                    </div>
+                    <h3 style="color:white;background:none;border:none;padding:0;margin:0.2rem 0 0.4rem;font-size:1.15rem;">${c.pac}</h3>
+                    <p style="color:#cbd5e1;font-size:0.82rem;margin:0 0 0.65rem 0;line-height:1.45;"><strong>Antecedentes:</strong> ${c.ant}</p>
+                    <div style="background:#dc2626;color:white;padding:5px 10px;border-radius:8px;font-size:0.78rem;font-weight:800;display:inline-flex;align-items:center;gap:6px;">
+                        ⚠️ ${c.ale}
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:0.55rem;margin-top:1rem;padding-top:0.9rem;border-top:1px solid rgba(255,255,255,0.12);">
+                        ${vitals}
+                    </div>
+                </div>
 
-        '<div>' +
-        '<h3 style="margin-top:0;">Fase 1: Toma de Decisiones de Enfermería (Test)</h3>' + testHTML +
-        '<h3>Fase 2: Razonamiento Clínico y Plan de Cuidados</h3>' +
-        '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:1.15rem;">' +
-        '<p style="font-weight:700;font-size:0.9rem;margin-bottom:0.4rem;">1. ' + c.des1 + '</p>' +
-        '<textarea id="sim-r1" rows="3" placeholder="Escribe aquí tu valoración enfermera..." style="width:100%;padding:0.65rem;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:0.6rem;"></textarea>' +
-        '<div id="sim-s1" class="feedback-card ok hidden" style="margin-bottom:0.9rem;font-size:0.86rem;"><strong>💡 Criterios Docentes 1:</strong> ' + c.sol1 + '</div>' +
-        '<p style="font-weight:700;font-size:0.9rem;margin-bottom:0.4rem;">2. ' + c.des2 + '</p>' +
-        '<textarea id="sim-r2" rows="3" placeholder="Redacta diagnósticos NANDA, intervenciones NIC y educación al alta..." style="width:100%;padding:0.65rem;border:1.5px solid #94a3b8;border-radius:8px;margin-bottom:0.6rem;"></textarea>' +
-        '<div id="sim-s2" class="feedback-card ok hidden" style="font-size:0.86rem;"><strong>💡 Criterios Docentes 2:</strong> ' + c.sol2 + '<br><br><strong>Plan NANDA:</strong> ' + c.nan + '<br><strong>Cuidados Clave:</strong> ' + c.cui + '</div>' +
-        '<div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.9rem;">' +
-        '<button type="button" class="btn-action" onclick="verCriteriosSim()">✅ Finalizar y Ver Criterios</button>' +
-        '<button type="button" class="btn-action" style="background:#0284c7;" onclick="copiarEntregaSim(\'' + (c.id || 'custom') + '\')">📋 Copiar Entrega para Profesor</button>' +
-        '</div></div></div></div>';
+                <div style="display:flex;gap:6px;margin-bottom:0.75rem;background:#e2e8f0;padding:4px;border-radius:10px;">
+                    <button type="button" id="tab-ehr-1" onclick="switchEhrTab(1)" style="flex:1;padding:0.5rem;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;background:#ffffff;color:#0f172a;box-shadow:0 1px 3px rgba(0,0,0,0.1);">🩺 Valoración</button>
+                    <button type="button" id="tab-ehr-2" onclick="switchEhrTab(2)" style="flex:1;padding:0.5rem;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;background:transparent;color:#475569;">🔬 Analítica / Rx</button>
+                    <button type="button" id="tab-ehr-3" onclick="switchEhrTab(3)" style="flex:1;padding:0.5rem;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;background:transparent;color:#475569;">💊 Tratamiento</button>
+                </div>
+
+                <div id="ehr-pane-1" class="nanda-box" style="font-size:0.86rem;margin:0;border-radius:12px;line-height:1.55;">
+                    <div style="margin-bottom:0.65rem;"><strong>📌 Situación Clínica:</strong><br>${c.pat}</div>
+                    <div><strong>👩‍⚕️ Valoración Enfermería:</strong><br>${c.cli}</div>
+                </div>
+
+                <div id="ehr-pane-2" class="hidden" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:1rem;font-size:0.85rem;color:#1e293b;line-height:1.55;">
+                    <div style="margin-bottom:0.75rem;"><strong>🧪 Laboratorio / Analítica:</strong><br>${c.ana}</div>
+                    <div><strong>🩻 Pruebas Complementarias / Imagen:</strong><br>${c.img}</div>
+                </div>
+
+                <div id="ehr-pane-3" class="nursing-box hidden" style="font-size:0.86rem;margin:0;border-radius:12px;line-height:1.55;">
+                    <strong>💊 Pauta Farmacológica Prescrita:</strong><br>${c.med}
+                </div>
+            </div>
+            <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                    <h3 style="margin:0;font-size:1.1rem;color:#0f172a;">Fase 1: Toma de Decisiones de Enfermería</h3>
+                    <span id="sim-progreso-test" style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">
+                        Respondidas: 0 / ${totalPreg}
+                    </span>
+                </div>
+                ${testHTML}
+
+                <h3 style="margin:1.5rem 0 0.75rem 0;font-size:1.1rem;color:#0f172a;">Fase 2: Razonamiento Clínico y Plan de Cuidados</h3>
+                <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:1.25rem;">
+                    <p style="font-weight:700;font-size:0.92rem;color:#0f172a;margin:0 0 0.45rem 0;">1. ${c.des1}</p>
+                    <textarea id="sim-r1" rows="3" placeholder="Describe tu actuación inmediata y priorización enfermera..." style="width:100%;padding:0.75rem;border:1.5px solid #cbd5e1;border-radius:10px;margin-bottom:0.75rem;font-family:inherit;font-size:0.9rem;"></textarea>
+                    <div id="sim-s1" class="feedback-card ok hidden" style="margin-bottom:1rem;font-size:0.87rem;border-radius:10px;">
+                        <strong>💡 Criterios Docentes 1:</strong> ${c.sol1}
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:0.45rem;">
+                        <p style="font-weight:700;font-size:0.92rem;color:#0f172a;margin:0;">2. ${c.des2}</p>
+                        <div style="display:flex;gap:4px;">
+                            <button type="button" onclick="insertarPlantillaNanda('• Diagnóstico NANDA: ')" style="font-size:0.72rem;background:#e2e8f0;border:none;padding:3px 8px;border-radius:6px;cursor:pointer;font-weight:700;color:#334155;">+ NANDA</button>
+                            <button type="button" onclick="insertarPlantillaNanda('\n• Intervención NIC: ')" style="font-size:0.72rem;background:#e2e8f0;border:none;padding:3px 8px;border-radius:6px;cursor:pointer;font-weight:700;color:#334155;">+ NIC</button>
+                            <button type="button" onclick="insertarPlantillaNanda('\n• Educación al alta: ')" style="font-size:0.72rem;background:#e2e8f0;border:none;padding:3px 8px;border-radius:6px;cursor:pointer;font-weight:700;color:#334155;">+ Alta</button>
+                        </div>
+                    </div>
+                    <textarea id="sim-r2" rows="3" placeholder="Redacta diagnósticos NANDA, intervenciones NIC y educación al alta..." style="width:100%;padding:0.75rem;border:1.5px solid #cbd5e1;border-radius:10px;margin-bottom:0.75rem;font-family:inherit;font-size:0.9rem;"></textarea>
+                    <div id="sim-s2" class="feedback-card ok hidden" style="font-size:0.87rem;border-radius:10px;">
+                        <strong>💡 Criterios Docentes 2:</strong> ${c.sol2}<br><br>
+                        <strong>🏷️ Plan NANDA:</strong> ${c.nan}<br>
+                        <strong>🩺 Cuidados Clave:</strong> ${c.cui}
+                    </div>
+
+                    <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1rem;">
+                        <button type="button" class="btn-action" style="margin:0;padding:0.7rem 1.2rem;border-radius:10px;" onclick="verCriteriosSim()">✅ Finalizar y Ver Criterios</button>
+                        <button type="button" class="btn-action" style="margin:0;background:#0284c7;padding:0.7rem 1.2rem;border-radius:10px;" onclick="copiarEntregaSim('${c.id || 'custom'}')">📋 Copiar Entrega para Profesor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+};
+window.switchEhrTab = function(num) {
+    new Array(1, 2, 3).forEach(function(n) {
+        const pane = document.getElementById('ehr-pane-' + n);
+        const tab = document.getElementById('tab-ehr-' + n);
+        if (pane) pane.classList.toggle('hidden', n !== num);
+        if (tab) {
+            tab.style.background = (n === num) ? '#ffffff' : 'transparent';
+            tab.style.color = (n === num) ? '#0f172a' : '#475569';
+            tab.style.boxShadow = (n === num) ? '0 1px 3px rgba(0,0,0,0.1)' : 'none';
+        }
+    });
+};
+
+window.insertarPlantillaNanda = function(texto) {
+    const ta = document.getElementById('sim-r2');
+    if (!ta) return;
+    ta.value += texto;
+    ta.focus();
 };
 
 window.seleccionarOpcionSim = function(btn) {
@@ -151,6 +303,13 @@ window.seleccionarOpcionSim = function(btn) {
     btn.parentNode.querySelectorAll('.option-btn').forEach(function(b) { b.classList.remove('correct-ans', 'wrong-ans'); });
     btn.classList.add(ok ? 'correct-ans' : 'wrong-ans');
     window.respSimTest[q] = 'P' + (q + 1) + ':' + letra + (ok ? '(OK)' : (trampa ? '(FALLO_TRAMPA)' : '(FALLO)'));
+
+    const alertaTrampa = document.getElementById('sim-trampa-msg-' + q);
+    if (alertaTrampa) alertaTrampa.classList.toggle('hidden', ok || !trampa);
+
+    const contestadas = window.respSimTest.filter(function(r) { return r !== 'Sin responder'; }).length;
+    const prog = document.getElementById('sim-progreso-test');
+    if (prog) prog.textContent = 'Respondidas: ' + contestadas + ' / ' + window.respSimTest.length;
 };
 
 window.verCriteriosSim = function() {
@@ -160,6 +319,22 @@ window.verCriteriosSim = function() {
     }
     document.getElementById('sim-s1').classList.remove('hidden');
     document.getElementById('sim-s2').classList.remove('hidden');
+
+    if (typeof window.currentSimIdx === 'number') {
+        const comp = JSON.parse(localStorage.getItem('rs_casos_ok') || '[]');
+        if (!comp.includes(window.currentSimIdx)) {
+            comp.push(window.currentSimIdx);
+            localStorage.setItem('rs_casos_ok', JSON.stringify(comp));
+        }
+    }
+};
+
+window.copiarEntregaSim = function(casoId) {
+    const nom = document.getElementById('stName') ? document.getElementById('stName').value : 'Alumno';
+    const grp = document.getElementById('stGroup') ? document.getElementById('stGroup').value : 'General';
+    const bloque = '=== ENTREGA SIMULACIÓN CLÍNICA ===\nALUMNO: ' + (nom || 'Alumno') + '\nGRUPO: ' + (grp || 'General') + '\nCASO: ' + casoId + '\nTEST: ' + window.respSimTest.join(' | ') + '\n--- DESARROLLO 1 ---\n' + document.getElementById('sim-r1').value + '\n--- DESARROLLO 2 ---\n' + document.getElementById('sim-r2').value;
+    navigator.clipboard.writeText(bloque);
+    alert('¡Entrega completa copiada! Ya puedes enviársela o pegársela a tu profesor.');
 };
 
 window.copiarEntregaSim = function(casoId) {
@@ -181,27 +356,109 @@ function renderEscalasView(panel) {
 }
 
 function renderFameView(panel) {
-    panel.innerHTML = '<h2>🛡️ Herramientas de Seguridad Farmacológica (FAME y Biológicos)</h2>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;margin-top:1rem;">' +
-        '<div class="material-item"><h3 style="margin-top:0;">💊 Calculadora Dosis Máxima: Hidroxicloroquina</h3>' +
-        '<p style="font-size:0.85rem;color:#475569;margin-bottom:1rem;">Verifica el umbral de seguridad retiniana (<strong>≤ 5,0 mg/kg/día</strong> según peso real).</p>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:0.8rem;">' +
-        '<div><label style="font-size:0.78rem;font-weight:700;">Peso real (kg)</label><input type="number" id="hcqPeso" placeholder="Ej. 62" style="width:100%;padding:0.6rem;border:1.5px solid #cbd5e1;border-radius:8px;margin-top:0.25rem;"></div>' +
-        '<div><label style="font-size:0.78rem;font-weight:700;">Dosis diaria (mg)</label><input type="number" id="hcqDosis" value="200" style="width:100%;padding:0.6rem;border:1.5px solid #cbd5e1;border-radius:8px;margin-top:0.25rem;"></div></div>' +
-        '<button type="button" onclick="calcHCQ()" class="btn-action" style="width:100%;margin:0;">Calcular Riesgo Retiniano</button>' +
-        '<div id="hcqRes" style="margin-top:0.9rem;font-size:0.88rem;"></div></div>' +
+    panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:1.25rem;">
+            <div>
+                <h2 style="margin:0; font-size:1.35rem; color:#0f172a; display:flex; align-items:center; gap:8px;">
+                    🛡️ Seguridad Farmacológica en Reumatología (FAME y Biológicos)
+                </h2>
+                <p style="margin:4px 0 0 0; font-size:0.86rem; color:#475569;">
+                    Herramientas de decisión enfermera basadas en guías SER / EULAR / AAO para prevención de toxicidad.
+                </p>
+            </div>
+            <span style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:5px 12px; border-radius:999px; font-size:0.78rem; font-weight:700;">
+                Protocolo Hospital de Día y Consulta
+            </span>
+        </div>
 
-        '<div class="material-item"><h3 style="margin-top:0;">📋 Checklist Pre-Administración Biológicos / FAME</h3>' +
-        '<p style="font-size:0.85rem;color:#475569;margin-bottom:0.8rem;">Marca si el paciente presenta alguna de estas situaciones antes de administrar:</p>' +
-        '<div style="display:flex;flex-direction:column;gap:0.55rem;margin-bottom:1rem;font-size:0.88rem;">' +
-        '<label style="cursor:pointer;"><input type="checkbox" class="chk-bio" value="inf"> Fiebre (≥38 ºC) o infección bacteriana activa</label>' +
-        '<label style="cursor:pointer;"><input type="checkbox" class="chk-bio" value="vac"> Administración de vacuna de virus vivos (&lt;4 semanas)</label>' +
-        '<label style="cursor:pointer;"><input type="checkbox" class="chk-bio" value="cir"> Cirugía mayor programada próxima</label>' +
-        '<label style="cursor:pointer;"><input type="checkbox" class="chk-bio" value="aft"> Úlceras orales / citopenia o transaminasas alteradas</label></div>' +
-        '<button type="button" onclick="evalCribado()" class="btn-action" style="width:100%;margin:0;">Verificar Seguridad Clínica</button>' +
-        '<div id="bioRes" style="margin-top:0.9rem;font-size:0.88rem;"></div></div></div>';
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:1.5rem;">
+            
+            <!-- TARJETA 1: CALCULADORA HIDROXICLOROQUINA -->
+            <div class="material-item" style="border-radius:14px; border:1px solid #e2e8f0; box-shadow:0 4px 12px rgba(0,0,0,0.03); padding:1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+                    <h3 style="margin:0; font-size:1.05rem; color:#0f172a;">💊 Calculadora Hidroxicloroquina</h3>
+                    <span style="background:#f1f5f9; color:#334155; font-size:0.74rem; font-weight:700; padding:3px 9px; border-radius:6px;">Umbral ≤ 5,0 mg/kg</span>
+                </div>
+                <p style="font-size:0.84rem; color:#475569; margin-bottom:1.1rem; line-height:1.45;">
+                    Evalúa el riesgo de <strong>maculopatía retiniana</strong> según peso real (criterio AAO) y factores potenciadores.
+                </p>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; margin-bottom:1rem;">
+                    <div>
+                        <label style="font-size:0.78rem; font-weight:700; color:#334155;">Peso real (kg)</label>
+                        <input type="number" id="hcqPeso" placeholder="Ej. 62" min="20" max="200" style="width:100%; padding:0.65rem; border:1.5px solid #cbd5e1; border-radius:8px; margin-top:0.3rem; font-size:0.95rem;">
+                    </div>
+                    <div>
+                        <label style="font-size:0.78rem; font-weight:700; color:#334155;">Dosis diaria media (mg)</label>
+                        <input type="number" id="hcqDosis" value="200" step="50" style="width:100%; padding:0.65rem; border:1.5px solid #cbd5e1; border-radius:8px; margin-top:0.3rem; font-size:0.95rem;">
+                    </div>
+                </div>
+
+                <!-- Factores de riesgo adicionales -->
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.75rem; margin-bottom:1.1rem;">
+                    <div style="font-size:0.76rem; font-weight:700; color:#475569; margin-bottom:0.45rem; text-transform:uppercase;">Factores potenciadores de toxicidad:</div>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; color:#1e293b; cursor:pointer; margin-bottom:0.35rem;">
+                        <input type="checkbox" id="hcq5Anos" style="accent-color:#059669; width:16px; height:16px;">
+                        <span>Duración del tratamiento <strong>&gt; 5 años</strong></span>
+                    </label>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; color:#1e293b; cursor:pointer;">
+                        <input type="checkbox" id="hcqRenal" style="accent-color:#059669; width:16px; height:16px;">
+                        <span>Insuficiencia renal (<strong>FG &lt; 60 ml/min</strong>) o uso de Tamoxifeno</span>
+                    </label>
+                </div>
+
+                <button type="button" onclick="calcHCQ()" class="btn-action" style="width:100%; margin:0; padding:0.75rem; font-weight:700; border-radius:10px;">
+                    🔍 Calcular Riesgo Retiniano y Cribado
+                </button>
+                <div id="hcqRes" style="margin-top:1rem;"></div>
+            </div>
+
+            <!-- TARJETA 2: CHECKLIST PRE-ADMINISTRACIÓN -->
+            <div class="material-item" style="border-radius:14px; border:1px solid #e2e8f0; box-shadow:0 4px 12px rgba(0,0,0,0.03); padding:1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+                    <h3 style="margin:0; font-size:1.05rem; color:#0f172a;">📋 Checklist Pre-Administración</h3>
+                    <span style="background:#fef2f2; color:#991b1b; font-size:0.74rem; font-weight:700; padding:3px 9px; border-radius:6px;">Banderas Rojas</span>
+                </div>
+                <p style="font-size:0.84rem; color:#475569; margin-bottom:1rem; line-height:1.45;">
+                    Marca si el paciente presenta alguna de estas situaciones antes de administrar FAME o terapia biológica:
+                </p>
+
+                <div style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:1.1rem;">
+                    <label class="rs-card-opcion" style="padding:10px 12px !important; margin:0 !important;">
+                        <input type="checkbox" class="chk-bio" value="inf">
+                        <span>🌡️ <strong>Fiebre (≥38 ºC)</strong> o infección bacteriana/vírica activa</span>
+                    </label>
+                    <label class="rs-card-opcion" style="padding:10px 12px !important; margin:0 !important;">
+                        <input type="checkbox" class="chk-bio" value="vac">
+                        <span>💉 Vacuna de <strong>virus vivos atenuados</strong> en las últimas 4 semanas</span>
+                    </label>
+                    <label class="rs-card-opcion" style="padding:10px 12px !important; margin:0 !important;">
+                        <input type="checkbox" class="chk-bio" value="cir">
+                        <span>🏥 <strong>Cirugía mayor</strong> programada próxima</span>
+                    </label>
+                    <label class="rs-card-opcion" style="padding:10px 12px !important; margin:0 !important;">
+                        <input type="checkbox" class="chk-bio" value="aft">
+                        <span>🩸 <strong>Úlceras orales</strong>, citopenia o transaminasas &gt;2-3x LSN</span>
+                    </label>
+                    <label class="rs-card-opcion" style="padding:10px 12px !important; margin:0 !important;">
+                        <input type="checkbox" class="chk-bio" value="crib">
+                        <span>🫁 Cribado infeccioso previo incompleto (<strong>Mantoux/IGRA o VHB/VHC</strong>)</span>
+                    </label>
+                    <label class="rs-card-opcion" style="padding:10px 12px !important; margin:0 !important;">
+                        <input type="checkbox" class="chk-bio" value="emb">
+                        <span>🤰 Sospecha de <strong>embarazo o lactancia</strong> (en MTX, Leflunomida, MMF)</span>
+                    </label>
+                </div>
+
+                <button type="button" onclick="evalCribado()" class="btn-action" style="width:100%; margin:0; padding:0.75rem; font-weight:700; border-radius:10px;">
+                    🛡️ Verificar Seguridad Clínica
+                </button>
+                <div id="bioRes" style="margin-top:1rem;"></div>
+            </div>
+
+        </div>
+    `;
 }
-
 function renderQuiz(panel, preguntas) {
     if (!preguntas || preguntas.length === 0) { panel.innerHTML = '<p>No hay preguntas disponibles.</p>'; return; }
     if (quizState.idx >= preguntas.length) {
@@ -242,24 +499,108 @@ function answerQuiz(chosenIdx) {
 function calcHCQ() {
     const peso = parseFloat(document.getElementById('hcqPeso').value);
     const dosis = parseFloat(document.getElementById('hcqDosis').value);
+    const mas5Anos = document.getElementById('hcq5Anos')?.checked;
+    const falloRenal = document.getElementById('hcqRenal')?.checked;
     const out = document.getElementById('hcqRes');
-    if (!peso || !dosis || peso <= 0) { out.innerHTML = '<span style="color:#b91c1c;font-weight:700;">Introduce el peso real (kg).</span>'; return; }
-    const ratio = (dosis / peso).toFixed(2);
-    out.innerHTML = ratio > 5.0
-        ? '<div class="feedback-card fail"><strong>⚠️ ' + ratio + ' mg/kg/d (Sobredosis)</strong><br>Máx. segura: <strong>' + Math.floor(peso * 5) + ' mg/d</strong>. Riesgo toxicidad retiniana.</div>'
-        : '<div class="feedback-card ok"><strong>✅ ' + ratio + ' mg/kg/d (Dosis Segura)</strong><br>OCT + campimetría anual a partir del 5.º año.</div>';
+
+    if (!peso || peso <= 0 || !dosis || dosis <= 0) {
+        out.innerHTML = `<div style="background:#fef3c7; border:1px solid #f59e0b; color:#92400e; padding:0.75rem; border-radius:10px; font-size:0.85rem;">⚠️ Introduce un <strong>peso</strong> y una <strong>dosificación diaria</strong> válidos para evaluar el perfil de seguridad.</div>`;
+        return;
+    }
+
+    const mgKg = dosis / peso;
+    const pctBarra = Math.min((mgKg / 8) * 100, 100).toFixed(0);
+
+    let colorBg, colorBorder, colorText, colorBar, estadoTitulo, recomendacion;
+
+    if (mgKg <= 5.0 && !falloRenal) {
+        colorBg = '#ecfdf5'; colorBorder = '#34d399'; colorText = '#065f46'; colorBar = '#10b981';
+        estadoTitulo = '🟢 Parámetros en Rango Habitual (≤ 5,0 mg/kg/día)';
+        recomendacion = mas5Anos
+            ? '<strong>Cribado Oftalmológico Anual Obligatorio:</strong> Al superar los 5 años de tratamiento, requiere OCT macular (SD-OCT) y campimetría 10-2 cada 12 meses.'
+            : '<strong>Plan de Seguimiento:</strong> Exploración oftalmológica basal en el primer año y controles periódicos según criterio clínico.';
+    } else if (mgKg <= 5.0 && falloRenal) {
+        colorBg = '#fffbeb'; colorBorder = '#fbbf24'; colorText = '#92400e'; colorBar = '#f59e0b';
+        estadoTitulo = '🟡 Parámetros con Factor de Riesgo Asociado';
+        recomendacion = '<strong>Alerta Enfermera:</strong> La presencia de insuficiencia renal u otros factores asociados requiere valorar un control oftalmológico más estrecho desde el inicio y consultar al equipo médico sobre la pauta.';
+    } else if (mgKg <= 6.5) {
+        colorBg = '#fffbeb'; colorBorder = '#fbbf24'; colorText = '#92400e'; colorBar = '#f59e0b';
+        estadoTitulo = '🟡 Riesgo Moderado de Retinopatía (5,1 – 6,5 mg/kg/día)';
+        recomendacion = `<strong>Actuación NIC [2380] Manejo de la medicación:</strong> Para ${peso} kg, se recomienda comunicar al servicio de reumatología para revisar y revaluar la pauta terapéutica individualizada.`;
+    } else {
+        colorBg = '#fef2f2'; colorBorder = '#f87171'; colorText = '#991b1b'; colorBar = '#ef4444';
+        estadoTitulo = '🔴 Alto Riesgo de Toxicidad Retiniana (> 6,5 mg/kg/día)';
+        recomendacion = `<strong>Alerta Prioritaria de Seguridad:</strong> Exposición elevada para ${peso} kg. Existe riesgo de maculopatía. Notificar al equipo médico responsable antes de continuar con la pauta actual.`;
+    }
+
+    out.innerHTML = `
+        <div style="background:${colorBg}; border:1.5px solid ${colorBorder}; color:${colorText}; padding:1rem; border-radius:12px; font-size:0.85rem; line-height:1.5;">
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.4rem;">${estadoTitulo}</div>
+            
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:0.35rem;">
+                <span>Exposición calculada: <strong>${mgKg.toFixed(2)} mg/kg/día</strong></span>
+                <span>Peso del paciente: <strong>${peso} kg</strong></span>
+            </div>
+
+            <!-- Barra Semáforo -->
+            <div style="width:100%; height:8px; background:rgba(0,0,0,0.1); border-radius:999px; overflow:hidden; margin-bottom:0.75rem;">
+                <div style="width:${pctBarra}%; height:100%; background:${colorBar}; transition:width 0.4s ease;"></div>
+            </div>
+
+            <div style="background:rgba(255,255,255,0.7); padding:0.65rem 0.8rem; border-radius:8px; color:#1e293b;">
+                ${recomendacion}
+            </div>
+        </div>
+    `;
 }
 
 function evalCribado() {
-    const checks = Array.from(document.querySelectorAll('.chk-bio:checked')).map(function(c) { return c.value; });
+    const marcados = Array.from(document.querySelectorAll('.chk-bio:checked')).map(c => c.value);
     const out = document.getElementById('bioRes');
-    if (checks.length === 0) { out.innerHTML = '<div class="feedback-card ok"><strong>✅ Apto para administración</strong><br>Sin contraindicaciones detectadas.</div>'; return; }
-    let alertas = new Array();
-    if (checks.includes('inf')) alertas.push("Diferir biológico/FAME hasta resolver infección activa.");
-    if (checks.includes('vac')) alertas.push("Contraindicado tras vacuna de virus vivos (<4 sem).");
-    if (checks.includes('cir')) alertas.push("Consultar suspensión perioperatoria.");
-    if (checks.includes('aft')) alertas.push("Posible toxicidad por MTX: revisar analítica y ácido fólico.");
-    out.innerHTML = '<div class="feedback-card fail"><strong>🛑 NO ADMINISTRAR / AVISAR</strong><br>• ' + alertas.join('<br>• ') + '</div>';
+
+    // Colorear visualmente las tarjetas marcadas como alerta roja
+    document.querySelectorAll('.chk-bio').forEach(chk => {
+        const lbl = chk.closest('label');
+        if (lbl) {
+            if (chk.checked) lbl.classList.add('rs-is-wrong');
+            else lbl.classList.remove('rs-is-wrong');
+        }
+    });
+
+    if (marcados.length === 0) {
+        out.innerHTML = `
+            <div style="background:#ecfdf5; border:1.5px solid #34d399; color:#065f46; padding:1rem; border-radius:12px; font-size:0.86rem; line-height:1.5;">
+                <div style="font-weight:700; font-size:0.96rem; margin-bottom:0.35rem;">🟢 APTO PARA ADMINISTRACIÓN SEGURA</div>
+                <p style="margin:0 0 0.5rem 0;">Sin contraindicaciones detectadas en el cribado enfermero pre-administración.</p>
+                <div style="background:rgba(255,255,255,0.75); padding:0.6rem 0.8rem; border-radius:8px; color:#1e293b; font-size:0.82rem;">
+                    <strong>Recordatorio NIC [2314] Administración de medicación IV/SC:</strong> Verificar los "5 Correctos", comprobar cadena de frío (2-8 °C en biológicos), revisar zona de punción/vía periférica y monitorizar reacciones infusionales.
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    const protocolos = {
+        inf: "<strong>🌡️ Infección / Fiebre activa:</strong> <strong>RETENER DOSIS</strong>. No administrar FAME ni terapias biológicas durante cuadros febriles o infecciones que requieran antibiótico. Reevaluar tras resolución clínica completa.",
+        vac: "<strong>💉 Vacuna de virus vivos (&lt;4 semanas):</strong> <strong>CONTRAINDICACIÓN TEMPORAL</strong>. Las vacunas atenuadas (triple vírica, varicela, fiebre amarilla, herpes zóster atenuada) requieren esperar un mínimo de 4 semanas antes de iniciar/reanudar inmunosupresión.",
+        cir: "<strong>🏥 Cirugía mayor programada:</strong> <strong>SUSPENSIÓN PERIOPERATORIA</strong>. Coordinar con reumatología el lavado o pausa según vida media del biológico (ej. suspender 1 ciclo previo en anti-TNF) y reintroducir tras cicatrización completa sin signos de infección (~14 días).",
+        aft: "<strong>🩸 Toxicidad hematológica / hepática / mucosa:</strong> <strong>SUSPENDER Y SOLICITAR ANALÍTICA URGENTE</strong>. Las úlceras orales en pacientes con Metotrexato son un signo centinela de toxicidad medular o déficit de folato; revisar hemograma y transaminasas.",
+        crib: "<strong>🫁 Cribado infeccioso incompleto:</strong> <strong>NO INICIAR TERAPIA</strong>. Es obligatorio descartar tuberculosis latente (Mantoux + Booster / IGRA + Rx tórax) y serología viral (VHB, VHC, VIH) antes de la primera dosis de biológico o inhibidor JAK.",
+        emb: "<strong>🤰 Riesgo teratogénico:</strong> <strong>CONTRAINDICACIÓN ABSOLUTA</strong> en Metotrexato, Leflunomida y Micofenolato. Confirmar test de embarazo negativo y anticoncepción eficaz. <em>Nota:</em> En Leflunomida requiere protocolo de lavado con Colestiramina."
+    };
+
+    const listaAlertas = marcados.map(cod => `<li style="margin-bottom:6px;">${protocolos[cod]}</li>`).join('');
+
+    out.innerHTML = `
+        <div style="background:#fef2f2; border:1.5px solid #f87171; color:#991b1b; padding:1rem; border-radius:12px; font-size:0.85rem; line-height:1.5;">
+            <div style="font-weight:700; font-size:0.96rem; margin-bottom:0.45rem;">
+                🔴 CONTRAINDICACIÓN DETECTADA (${marcados.length} ${marcados.length === 1 ? 'alerta' : 'alertas'}) — NO ADMINISTRAR
+            </div>
+            <ul style="margin:0; padding-left:1.1rem; color:#1e293b; background:rgba(255,255,255,0.82); padding-top:0.65rem; padding-bottom:0.45rem; padding-right:0.75rem; border-radius:8px;">
+                ${listaAlertas}
+            </ul>
+        </div>
+    `;
 }
 function lanzarPantallaDocente() {
     currentTab = 'docente';
@@ -400,42 +741,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else renderApp();
 window.renderGaleriaCasos = function(panel) {
     const lista = window.BANCO_CASOS_ENFERMERIA || new Array();
-    const cards = lista.map(function(c, idx) {
-        return '<div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;">' +
-            '<div><span class="cat-tag">' + (c.categoria || 'Enfermería Reumatológica') + '</span>' +
-            '<h4 style="margin:0.65rem 0 0.35rem;font-size:1.02rem;color:#0f172a;">' + c.titulo + '</h4>' +
-            '<p style="font-size:0.82rem;color:#64748b;margin-bottom:0.5rem;"><strong>Paciente:</strong> ' + c.pac + '</p>' +
-            '<p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">' + c.cui + '</p></div>' +
-            '<button type="button" class="btn-action" style="width:100%;margin:0;" onclick="iniciarSimulacionSplit(' + idx + ')">▶️ Entrar a Simulación</button></div>';
-    }).join('');
+    const completados = JSON.parse(localStorage.getItem('rs_casos_ok') || '[]');
 
-    const simsExternas = '<h3 style="margin-top:0;">🖥️ Simulaciones Clínicas Completas (Estaciones 1 a 4)</h3>' +
-        '<div class="material-grid" style="margin-bottom:2rem;">' +
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;">SIMULACIÓN 1</span><h4 style="margin:0.5rem 0 0.25rem;">1. Artritis Reumatoide en Hospital de Día</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Metotrexato SC, infusión de Infliximab IV y reacción infusional.</p><a href="simulacion1.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 1</a></div>' +
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;">SIMULACIÓN 2</span><h4 style="margin:0.5rem 0 0.25rem;">2. Artrocentesis en Rodilla y Gota</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Técnica estéril, selección de tubos sinovial y DM2.</p><a href="simulacion2.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 2</a></div>' +
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;">SIMULACIÓN 3</span><h4 style="margin:0.5rem 0 0.25rem;">3. Consulta de Autoinmunes y Raynaud</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Crioglobulinas a 37 ºC y capilaroscopia periungueal.</p><a href="simulacion3.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 3</a></div>' +
-        '<div class="material-item" style="border-left:4px solid #0284c7;background:#f0f9ff;"><span class="cat-tag" style="background:#e0f2fe;color:#0369a1;">SIMULACIÓN 4</span><h4 style="margin:0.5rem 0 0.25rem;">4. Gota Crónica y Osteoporosis</h4><p style="font-size:0.83rem;color:#334155;margin-bottom:0.8rem;">Polimedicación, ERC 3a, riesgo de caídas y alopurinol.</p><a href="simulacion4.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;">🚀 Abrir Simulación 4</a></div>' +
-        '</div>';
-
-    panel.innerHTML = simsExternas + '<h3>📋 Banco de Casos Clínicos Interactivos</h3><div class="material-grid">' + cards + '</div>';
-};
-window.renderGaleriaCasos = function(panel) {
-    const lista = window.BANCO_CASOS_ENFERMERIA || new Array();
-    const cards = lista.map(function(c, idx) {
-        const esCustom = (c.id || '').startsWith('custom_') || (c.id || '').startsWith('sim_');
-        const badgeStyle = esCustom ? 'background:#fef3c7;color:#92400e;border-color:#fcd34d;' : '';
-        return '<div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;">' +
-            '<div><span class="cat-tag" style="' + badgeStyle + '">' + (c.categoria || 'Enfermería Reumatológica') + '</span>' +
-            '<h4 style="margin:0.65rem 0 0.35rem;font-size:1.02rem;color:#0f172a;">' + c.titulo + '</h4>' +
-            '<p style="font-size:0.82rem;color:#64748b;margin-bottom:0.5rem;"><strong>Paciente:</strong> ' + c.pac + '</p>' +
-            '<p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">' + c.cui + '</p></div>' +
-            '<button type="button" class="btn-action" style="width:100%;margin:0;" onclick="iniciarSimulacionSplit(' + idx + ')">▶️ Entrar a Simulación</button></div>';
-    }).join('');
-
-    panel.innerHTML = '<div class="hero-banner"><div><span class="hero-pill">SIMULADOR CLÍNICO INTERACTIVO • 100% ENFERMERÍA</span><h2 style="margin-top:0.5rem;">🏥 Casos Clínicos de Enfermería Reumatológica</h2><p style="font-size:0.88rem;opacity:0.92;margin-top:0.3rem;">Entrena valoración NANDA, educación terapéutica y seguridad del paciente en pantalla dividida.</p></div></div>' +
-        '<div class="material-grid">' + cards + '</div>';
-};
-window.renderGaleriaSimulaciones = function(panel) {
     var sims = new Array(
         new Array('simulacion5.html', 'Terapias Dirigidas • JAKi', '1. Inhibidores JAK y Herpes Zóster', 'Administración liberación prolongada, vacuna recombinante y signos TVP/TEP.'),
         new Array('simulacion6.html', 'Consulta • Salud Reproductiva', '2. Artritis Psoriásica y Planificación Familiar', 'Teratogenicidad de Leflunomida, lavado con Colestiramina y cuidados piel.'),
@@ -443,15 +750,87 @@ window.renderGaleriaSimulaciones = function(panel) {
         new Array('simulacion8.html', 'Dolor Crónico • Autocuidado', '4. Fibromialgia y Sensibilización Central', 'Neurobiología del dolor, retirada gradual benzodiacepinas, ejercicio y pacing.')
     );
 
-    var cards = sims.map(function(s) {
-        return '<div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;">' +
-            '<div><span class="cat-tag">' + s.at(1) + '</span>' +
-            '<h4 style="margin:0.65rem 0 0.35rem;font-size:1.02rem;color:#0f172a;">' + s.at(2) + '</h4>' +
-            '<p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">' + s.at(3) + '</p></div>' +
-            '<a href="' + s.at(0) + '" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;">▶️ Iniciar Estación</a></div>';
+    var cardsSims = sims.map(function(s) {
+        return `
+            <div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:14px;border:1.5px solid #bae6fd;border-top:4px solid #0284c7;padding:1.35rem;box-shadow:0 4px 12px rgba(2,132,199,0.06);">
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                        <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;margin:0;">${s.at(1)}</span>
+                        <span style="background:#0284c7;color:#ffffff;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:999px;">🖥️ ESTACIÓN ECOE</span>
+                    </div>
+                    <h4 style="margin:0 0 0.55rem 0;font-size:1.05rem;color:#0f172a;line-height:1.35;">${s.at(2)}</h4>
+                    <p style="font-size:0.84rem;color:#334155;margin-bottom:1.15rem;line-height:1.5;">${s.at(3)}</p>
+                </div>
+                <a href="${s.at(0)}" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;padding:0.75rem;border-radius:10px;font-weight:700;">🚀 Iniciar Estación ECOE →</a>
+            </div>
+        `;
     }).join('');
 
-    panel.innerHTML = '<div class="hero-banner"><div><span class="hero-pill">ESTACIONES INTERACTIVAS PASO A PASO • 100% ENFERMERÍA</span><h2 style="margin-top:0.5rem;">🖥️ Simulaciones Clínicas de Enfermería (4 Estaciones)</h2><p style="font-size:0.88rem;opacity:0.92;margin-top:0.3rem;">Resuelve cada estación clínica tomando decisiones encadenadas con retroalimentación inmediata.</p></div></div><div class="material-grid">' + cards + '</div>';
+    const cardsCasos = lista.map(function(c, idx) {
+        const esCustom = (c.id || '').startsWith('custom_') || (c.id || '').startsWith('sim_');
+        const yaHecho = completados.includes(idx);
+        const catText = c.categoria || 'Enfermería Reumatológica';
+
+        const badgeStyle = esCustom
+            ? 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d;'
+            : 'background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;';
+
+        const estadoBadge = yaHecho
+            ? '<span style="background:#dcfce7;color:#166534;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;">✅ Completado</span>'
+            : '<span style="background:#f1f5f9;color:#475569;font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:999px;">⏱️ 10-15 min</span>';
+
+        return `
+            <div class="material-item" style="display:flex;flex-direction:column;justify-content:space-between;background:#ffffff;border-radius:14px;border:1.5px solid ${yaHecho ? '#86efac' : '#e2e8f0'};border-top:4px solid ${yaHecho ? '#10b981' : '#0f766e'};padding:1.35rem;box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:0.75rem;">
+                        <span class="cat-tag" style="${badgeStyle}margin:0;">${catText}</span>
+                        ${estadoBadge}
+                    </div>
+                    <h4 style="margin:0 0 0.6rem 0;font-size:1.05rem;color:#0f172a;line-height:1.35;">${c.titulo}</h4>
+                    <div style="display:flex;align-items:center;gap:8px;background:#f8fafc;padding:0.55rem 0.75rem;border-radius:8px;margin-bottom:0.8rem;border:1px solid #e2e8f0;">
+                        <span style="font-size:1.1rem;">🩺</span>
+                        <span style="font-size:0.81rem;color:#334155;font-weight:600;">${c.pac}</span>
+                    </div>
+                    <p style="font-size:0.84rem;color:#475569;margin-bottom:1.15rem;line-height:1.5;">
+                        <strong>Escenario Clínico:</strong> ${c.pat || 'Valoración clínica integral, toma de decisiones y plan de cuidados NANDA-NIC.'}
+                    </p>
+                </div>
+                <button type="button" class="btn-action" style="width:100%;margin:0;padding:0.75rem;border-radius:10px;font-weight:700;" onclick="iniciarSimulacionSplit(${idx})">
+                    ${yaHecho ? '🔄 Repetir Caso Clínico' : '▶️ Iniciar Caso Clínico →'}
+                </button>
+            </div>
+        `;
+    }).join('');
+
+    panel.innerHTML = `
+        <div class="hero-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-radius:14px;margin-bottom:1.8rem;">
+            <div>
+                <span class="hero-pill">SIMULACIÓN CLÍNICA Y ESTACIONES ECOE • 100% ENFERMERÍA</span>
+                <h2 style="margin-top:0.5rem;">🏥 Simulación y Casos Clínicos de Reumatología</h2>
+                <p style="font-size:0.88rem;opacity:0.92;margin-top:0.3rem;">Entrena toma de decisiones en estaciones ECOE paso a paso y resolución de casos en pantalla dividida.</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.16);padding:0.7rem 1.1rem;border-radius:12px;text-align:center;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.2);">
+                <div style="font-size:1.35rem;font-weight:800;color:#ffffff;">${completados.length} / ${lista.length}</div>
+                <div style="font-size:0.72rem;color:#d1fae5;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;">Casos Resueltos</div>
+            </div>
+        </div>
+
+        <div style="margin-bottom:2.2rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:1rem;">
+                <h3 style="margin:0;font-size:1.15rem;color:#0f172a;">🖥️ Estaciones Interactivas Paso a Paso (4 Simulaciones ECOE)</h3>
+                <span style="font-size:0.78rem;color:#0284c7;font-weight:700;background:#e0f2fe;padding:4px 12px;border-radius:999px;">Monitor en Vivo + Informe PDF</span>
+            </div>
+            <div class="material-grid">${cardsSims}</div>
+        </div>
+
+        <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:1rem;">
+                <h3 style="margin:0;font-size:1.15rem;color:#0f172a;">📋 Casos Clínicos en Pantalla Dividida (${lista.length} Escenarios)</h3>
+                <span style="font-size:0.78rem;color:#065f46;font-weight:700;background:#ecfdf5;padding:4px 12px;border-radius:999px;">Historia Clínica + Plan NANDA-NIC</span>
+            </div>
+            <div class="material-grid">${cardsCasos}</div>
+        </div>
+    `;
 };
 
 window.renderPanel = function() {
@@ -472,6 +851,7 @@ window.renderApp = function() {
     if (!app || !window.ASIGNATURA || window.ASIGNATURA.length === 0) return;
     var topic = window.ASIGNATURA.at(currentTopic);
     var totalCasos = (window.BANCO_CASOS_ENFERMERIA || new Array()).length;
+    var totalUnificado = totalCasos + 4;
 
     var temasCol = window.ASIGNATURA.map(function(t, i) {
         var act = (i === currentTopic && currentTab !== 'docente') ? 'active' : '';
@@ -493,8 +873,7 @@ window.renderApp = function() {
         '<button type="button" class="side-nav-btn ' + (currentTab === 'escalas' ? 'active' : '') + '" onclick="selectTab(\'escalas\')"><span>🎯 Escalas y Retos NIC</span></button>' +
         '<button type="button" class="side-nav-btn ' + (currentTab === 'fame' ? 'active' : '') + '" onclick="selectTab(\'fame\')"><span>🛡️ Seguridad FAME</span></button>' +
         (topic.preguntas ? '<button type="button" class="side-nav-btn ' + (currentTab === 'preguntas' ? 'active' : '') + '" onclick="selectTab(\'preguntas\')"><span>📝 Test Avanzado</span><span style="font-size:0.72rem;background:#ecfdf5;color:#065f46;padding:1px 7px;border-radius:99px;font-weight:800;">' + topic.preguntas.length + '</span></button>' : '') +
-        '<button type="button" class="side-nav-btn ' + (currentTab === 'casos' ? 'active' : '') + '" onclick="selectTab(\'casos\')"><span>🏥 Casos Clínicos</span><span style="font-size:0.72rem;background:#10b981;color:white;padding:1px 7px;border-radius:99px;font-weight:800;">' + totalCasos + '</span></button>' +
-        '<button type="button" class="side-nav-btn ' + (currentTab === 'simulaciones' ? 'active' : '') + '" onclick="selectTab(\'simulaciones\')"><span>🖥️ Simulaciones Clínicas</span><span style="font-size:0.72rem;background:#10b981;color:white;padding:1px 7px;border-radius:99px;font-weight:800;">4</span></button>' +
+        '<button type="button" class="side-nav-btn ' + (currentTab === 'casos' ? 'active' : '') + '" onclick="selectTab(\'casos\')"><span>🏥 Casos y Simulaciones</span><span style="font-size:0.72rem;background:#10b981;color:white;padding:1px 7px;border-radius:99px;font-weight:800;">' + totalUnificado + '</span></button>' +
         '</div></div>' +
         '</aside>' +
         '<main class="main-workspace"><div class="card-panel" id="mainPanel"></div></main>' +
