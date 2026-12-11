@@ -1,5 +1,5 @@
 /* =========================================================
-   RHEUMASIM ECOE PRO - MONITOR HOSPITALARIO Y SIMULACIÓN
+   RHEUMASIM PRO - MONITOR HOSPITALARIO Y SIMULACIÓN
    ========================================================= */
 :root {
   --rs-primary: #0f766e;
@@ -57,7 +57,7 @@ body {
   border: 1px solid var(--rs-border) !important;
 }
 
-/* Etiqueta de Estación ECOE */
+/* Etiqueta de Estación */
 .station-tag {
   background: #ecfdf5 !important;
   color: #065f46 !important;
@@ -213,7 +213,7 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Informe Final ECOE */
+/* Informe Final */
 .score-card {
   background: #ffffff !important;
   border: 1.5px solid #e2e8f0 !important;

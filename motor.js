@@ -102,30 +102,30 @@ function renderGaleriaCasos(panel) {
     const simsExternas = `
         <div style="margin-bottom:2.2rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
-                <h3 style="margin:0;font-size:1.1rem;color:#0f172a;">🖥️ Simulaciones ECOE Interactivas (Estaciones 1 a 4)</h3>
+                <h3 style="margin:0;font-size:1.1rem;color:#0f172a;">🖥️ Simulaciones Interactivas (Estaciones 1 a 4)</h3>
                 <span style="font-size:0.78rem;color:#0284c7;font-weight:700;background:#e0f2fe;padding:3px 10px;border-radius:999px;">Monitor en Vivo + Informe PDF</span>
             </div>
             <div class="material-grid">
                 <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
-                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 1 • AR</span>
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN 1 • AR</span>
                     <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">1. Artritis Reumatoide en Hospital de Día</h4>
                     <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Metotrexato SC, infusión de Infliximab IV y manejo urgente de reacción infusional.</p>
                     <a href="simulacion1.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 1</a>
                 </div>
                 <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
-                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 2 • TÉCNICAS</span>
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN 2 • TÉCNICAS</span>
                     <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">2. Artrocentesis en Rodilla y Gota</h4>
                     <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Técnica estéril, selección de tubos sinovial y control glucémico en DM2.</p>
                     <a href="simulacion2.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 2</a>
                 </div>
                 <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
-                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 3 • LES</span>
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN 3 • LES</span>
                     <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">3. Consulta de Enfermedades Autoinmunes</h4>
                     <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Fenómeno de Raynaud, crioglobulinas a 37 ºC y capilaroscopia periungueal.</p>
                     <a href="simulacion3.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 3</a>
                 </div>
                 <div class="material-item" style="border-left:4px solid #0284c7;background:linear-gradient(to bottom right, #f0f9ff, #ffffff);border-radius:12px;">
-                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN ECOE 4 • CRÓNICOS</span>
+                    <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">ESTACIÓN 4 • CRÓNICOS</span>
                     <h4 style="margin:0.55rem 0 0.3rem;color:#0f172a;">4. Gota Crónica y Osteoporosis</h4>
                     <p style="font-size:0.83rem;color:#334155;margin-bottom:0.9rem;">Polimedicación, ERC estadio 3a, riesgo de caídas y ajuste de alopurinol.</p>
                     <a href="simulacion4.html" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;border-radius:8px;">🚀 Abrir Simulación 4</a>
@@ -756,12 +756,12 @@ window.renderGaleriaCasos = function(panel) {
                 <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
                         <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;margin:0;">${s.at(1)}</span>
-                        <span style="background:#0284c7;color:#ffffff;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:999px;">🖥️ ESTACIÓN ECOE</span>
+                        <span style="background:#0284c7;color:#ffffff;font-size:0.7rem;font-weight:700;padding:3px 9px;border-radius:999px;">🖥️ ESTACIÓN </span>
                     </div>
                     <h4 style="margin:0 0 0.55rem 0;font-size:1.05rem;color:#0f172a;line-height:1.35;">${s.at(2)}</h4>
                     <p style="font-size:0.84rem;color:#334155;margin-bottom:1.15rem;line-height:1.5;">${s.at(3)}</p>
                 </div>
-                <a href="${s.at(0)}" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;padding:0.75rem;border-radius:10px;font-weight:700;">🚀 Iniciar Estación ECOE →</a>
+                <a href="${s.at(0)}" target="_blank" class="btn-action" style="display:block;text-align:center;text-decoration:none;margin:0;background:#0284c7;padding:0.75rem;border-radius:10px;font-weight:700;">🚀 Iniciar Estación →</a>
             </div>
         `;
     }).join('');
@@ -805,9 +805,9 @@ window.renderGaleriaCasos = function(panel) {
     panel.innerHTML = `
         <div class="hero-banner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-radius:14px;margin-bottom:1.8rem;">
             <div>
-                <span class="hero-pill">SIMULACIÓN CLÍNICA Y ESTACIONES ECOE • 100% ENFERMERÍA</span>
+                <span class="hero-pill">SIMULACIÓN CLÍNICA Y ESTACIONES • 100% ENFERMERÍA</span>
                 <h2 style="margin-top:0.5rem;">🏥 Simulación y Casos Clínicos de Reumatología</h2>
-                <p style="font-size:0.88rem;opacity:0.92;margin-top:0.3rem;">Entrena toma de decisiones en estaciones ECOE paso a paso y resolución de casos en pantalla dividida.</p>
+                <p style="font-size:0.88rem;opacity:0.92;margin-top:0.3rem;">Entrena toma de decisiones en estaciones paso a paso y resolución de casos en pantalla dividida.</p>
             </div>
             <div style="background:rgba(255,255,255,0.16);padding:0.7rem 1.1rem;border-radius:12px;text-align:center;backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.2);">
                 <div style="font-size:1.35rem;font-weight:800;color:#ffffff;">${completados.length} / ${lista.length}</div>
@@ -817,7 +817,7 @@ window.renderGaleriaCasos = function(panel) {
 
         <div style="margin-bottom:2.2rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:1rem;">
-                <h3 style="margin:0;font-size:1.15rem;color:#0f172a;">🖥️ Estaciones Interactivas Paso a Paso (4 Simulaciones ECOE)</h3>
+                <h3 style="margin:0;font-size:1.15rem;color:#0f172a;">🖥️ Estaciones Interactivas Paso a Paso (4 Simulaciones)</h3>
                 <span style="font-size:0.78rem;color:#0284c7;font-weight:700;background:#e0f2fe;padding:4px 12px;border-radius:999px;">Monitor en Vivo + Informe PDF</span>
             </div>
             <div class="material-grid">${cardsSims}</div>
